@@ -806,6 +806,10 @@ cannot affect authored state or replay inference. Async delivery is not awaited,
 is not durable across crashes and has no exactly-once accounting guarantee.
 Custom models own their usage reporting. Consumers own accounting and enforcement.
 
+The OpenRouter adapter accepts an optional Fetch-compatible transport as its fourth
+argument. It applies to streaming generation and direct hosted requests, including
+retries. The caller owns the transport, may refuse a request before sending it,
+and must preserve abort signals and response streaming when forwarding a request.
 
 ### Bounded authority and Stop recovery
 

@@ -40,6 +40,21 @@ function streamReply(delta: unknown, finishReason = "stop", usage?: unknown) {
   );
 }
 
+it("uses the supplied transport for streaming requests", async () => {
+  const ambient = vi.fn<typeof fetch>();
+  vi.stubGlobal("fetch", ambient);
+  const transport = vi.fn<typeof fetch>().mockResolvedValue(streamReply({ content: "Ready" }));
+  const model = createOpenRouterModel(
+    agentConfigSchema.parse({ routes: [{ model: "qualified/text", providers: ["approved"] }] }),
+    { OPENROUTER_API_KEY: "synthetic" },
+    undefined,
+    { fetch: transport },
+  );
+  expect((await model.generate(modelRequest())).text).toBe("Ready");
+  expect(transport).toHaveBeenCalledTimes(1);
+  expect(ambient).not.toHaveBeenCalled();
+});
+
 it("identifies text attachments as file sources on a text-only route", async () => {
   let sent = "";
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {

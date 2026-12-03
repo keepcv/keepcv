@@ -159,7 +159,9 @@ export function createOpenRouterModel(
   config: AgentConfig,
   environment: Record<string, string | undefined> = process.env,
   onUsage?: AgentUsageObserver,
+  options: { fetch?: typeof fetch } = {},
 ): AgentModel {
+  const transport: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
   const secret = (route: z.infer<typeof routeSchema>) => {
     const key = environment[route.apiKeyEnv];
     if (key === undefined || key.length === 0)
@@ -238,7 +240,7 @@ export function createOpenRouterModel(
         }
       let reply: unknown;
       try {
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        const response = await transport("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: { authorization: `Bearer ${secret(route)}`, "content-type": "application/json" },
           redirect: "error",
@@ -511,7 +513,7 @@ export function createOpenRouterModel(
             });
           };
           try {
-            const provider = createOpenRouter({ apiKey: secret(route) });
+            const provider = createOpenRouter({ apiKey: secret(route), fetch: transport });
             const messages = request.messages.map((message) => ({
               role: message.role,
               content: message.content,
