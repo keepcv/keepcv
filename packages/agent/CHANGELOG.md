@@ -1,5 +1,11 @@
 # @keepcv/agent
 
+## 0.6.1
+
+### Patch Changes
+
+- ff40355: Allow callers to supply a Fetch-compatible transport for OpenRouter requests.
+
 ## 0.6.0
 
 ### Minor Changes
