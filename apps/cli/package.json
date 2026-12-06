@@ -52,6 +52,7 @@
     "@keepcv/interop": "workspace:*",
     "@keepcv/render": "workspace:*",
     "@keepcv/schema": "workspace:*",
+    "playwright-core": "1.65.2",
     "zod": "catalog:"
   },
   "devDependencies": {

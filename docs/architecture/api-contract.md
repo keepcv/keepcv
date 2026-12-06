@@ -928,3 +928,12 @@ Compose publishes only on host loopback by default. Release verification builds
 an image from verified package tarballs and tests startup, authenticated access,
 restart and graceful stop before any publication. Publication loads the tested
 image artifact; it does not rebuild with registry credentials.
+The launcher additionally owns the authenticated /v1/published-resumes
+routes and the anonymous /r/<opaque-id>.pdf route. A preview POST accepts
+a saved Version id and returns the generated PDF with an X-Preview-Id
+header. A subsequent POST promotes that preview to an unlisted link.
+GET lists the owner's live links and DELETE with a resumeId unpublishes.
+These routes use the launcher's existing Host, Origin and session checks
+for writes. Public GET and HEAD serve only a published PDF. Set
+KEEPCV_PDF_CHROMIUM to an absolute path to a compatible Chromium executable
+to generate previews. The launcher does not include a browser download.

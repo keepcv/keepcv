@@ -12,6 +12,7 @@ import { type AuthMode, createApi } from "@keepcv/api";
 import { runAsOwner } from "@keepcv/db";
 import { type AuthSetting, launcherAuth } from "./auth.js";
 import { mirrorPath, writeMirror } from "./mirror.js";
+import { publishedResumes } from "./published-resumes.js";
 import { acceptsRequest, CONTENT_SECURITY_POLICY, publicOrigin } from "./request-policy.js";
 import { openStore } from "./store.js";
 import { serveWebApp, webAssetsDir } from "./web-assets.js";
@@ -50,6 +51,7 @@ export async function startServer(options: {
   auth?: AuthSetting;
   origin?: string | undefined;
   mirrorEveryMs?: number;
+  pdfChromium?: string;
 }): Promise<RunningServer> {
   const setting: AuthSetting = options.auth ?? { mode: "token" };
   const host = options.host ?? DEFAULT_HOST;
@@ -102,6 +104,12 @@ export async function startServer(options: {
   // Composed here, so `createApi` knows nothing about a filesystem, a cookie or
   // a password.
   const web = serveWebApp(webAssetsDir());
+  const publications = publishedResumes(
+    options.dataDir,
+    auth.authenticate,
+    (request) => api.fetch(request),
+    options.pdfChromium ?? process.env["KEEPCV_PDF_CHROMIUM"],
+  );
   let port = options.port;
   const handle = async (request: Request, from: string | undefined): Promise<Response> => {
     // Proxy mode believes a header. Anything that did not arrive through the
@@ -111,6 +119,16 @@ export async function startServer(options: {
     }
 
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/r/") || pathname.startsWith("/v1/published-resumes")) {
+      return (
+        (await publications(request, pathname).catch(() =>
+          Response.json(
+            { error: "publication_unavailable" },
+            { status: 503, headers: { "Cache-Control": "no-store" } },
+          ),
+        )) ?? new Response(null, { status: 404 })
+      );
+    }
     if (pathname.startsWith("/v1/")) return await api.fetch(request);
     const authRequest =
       origin === undefined

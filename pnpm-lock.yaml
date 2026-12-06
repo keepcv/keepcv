@@ -285,6 +285,9 @@ importers:
       '@keepcv/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      playwright-core:
+        specifier: 1.65.2
+        version: 1.65.2
       zod:
         specifier: 'catalog:'
         version: 4.4.3
@@ -3781,6 +3784,11 @@ packages:
 
   playwright-core@1.65.1:
     resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -7521,6 +7529,8 @@ snapshots:
   pify@4.0.1: {}
 
   playwright-core@1.65.1: {}
+
+  playwright-core@1.65.2: {}
 
   playwright@1.65.1:
     dependencies:

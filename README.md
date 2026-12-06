@@ -71,6 +71,11 @@ Skip any section to keep its settings, or skip setup entirely for local defaults
 Open the URL the launcher prints, including its `#token=...` fragment. The
 launcher serves the web app and API together at `http://127.0.0.1:4319`.
 
+To publish a saved resume as a PDF, set `KEEPCV_PDF_CHROMIUM` to the absolute
+path of an installed Chromium executable before starting the launcher. Open
+**Published resumes** to review the PDF and create a share link. Links on the
+default loopback address work on the launcher machine only.
+
 The command keeps the store and its readable backup in `~/.keepcv`. Choose
 another directory with `--data-dir`. Stop the launcher with `Ctrl+C`.
 

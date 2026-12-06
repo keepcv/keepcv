@@ -5,6 +5,7 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { SignIn } from "./features/auth/ui/sign-in.js";
 import { Landing } from "./features/landing/ui/landing.js";
+import { PublishPage } from "./features/publish/ui/publish-page.js";
 import { discoverAuth, signOut } from "./lib/auth-mode.js";
 import { claimSessionToken } from "./lib/session.js";
 import "@keepcv/editor/style.css";
@@ -27,7 +28,15 @@ function App({ token, canSignOut }: { token: string | undefined; canSignOut: boo
         }
       : undefined,
   );
-  return <Editor api={api} queries={queries} signOut={onSignOut} />;
+  if (window.location.pathname === "/publish") return <PublishPage token={token} />;
+  return (
+    <Editor
+      api={api}
+      queries={queries}
+      signOut={onSignOut}
+      hostActions={[{ id: "publish", label: "Published resumes", href: "/publish" }]}
+    />
+  );
 }
 
 // Every route under the router would only render the same 401, so nothing that

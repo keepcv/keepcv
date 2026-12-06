@@ -596,6 +596,21 @@ directory.
 **Non-goals:** no hosting, no deploy step, no domain, no analytics, no second
 page. This produces a file; where it goes is the user's business.
 
+### Published resume PDFs
+
+Open Published resumes from the workspace, choose an existing Version and
+generate a PDF preview. After reviewing the exact file, publish it and copy
+its unlisted URL. Publishing another Version of the same resume explicitly
+replaces the PDF at that link. Unpublishing ends access through that link.
+Previously downloaded copies are outside KeepCV's control.
+
+The launcher uses the existing print renderer and an explicitly configured
+Chromium executable. The public route serves only PDF bytes. On loopback
+the URL is local. Sharing with other people requires a reachable self-hosted
+launcher. The data directory holds the link registry and PDF files separately
+from the career backup. Keep that directory private and review old link
+state before reusing it after a filesystem restore.
+
 ---
 
 ## 4. Standing non-goals
