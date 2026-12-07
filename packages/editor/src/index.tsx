@@ -9,7 +9,7 @@ import { type EditorPresentation, HostContext } from "./lib/host.js";
 
 export type { DataPagePresentation } from "./features/data/model/presentation.js";
 
-export type { EditorFailure, HostAction, ResumeHistoryPanelProps } from "./lib/host.js";
+export type { EditorFailure, HostAction, ResumeHistoryPanelProps, ResumeTab } from "./lib/host.js";
 
 export interface EditorProps extends EditorPresentation {
   api: ApiClient;
@@ -33,6 +33,7 @@ export function Editor({
   hostActions,
   recoveryActions,
   resumeHistoryPanel,
+  resumeTab,
 }: EditorProps): JSX.Element {
   const connection = useMemo(
     () => ({
@@ -43,7 +44,15 @@ export function Editor({
   );
   return (
     <HostContext.Provider
-      value={{ sizing, hostActions, recoveryActions, signOut, dataPage, resumeHistoryPanel }}
+      value={{
+        sizing,
+        hostActions,
+        recoveryActions,
+        signOut,
+        dataPage,
+        resumeHistoryPanel,
+        resumeTab,
+      }}
     >
       <div
         className={

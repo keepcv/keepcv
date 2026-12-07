@@ -1,5 +1,12 @@
 # @keepcv/web
 
+## 0.0.18
+
+### Patch Changes
+
+- Updated dependencies [84b5c07]
+  - @keepcv/editor@0.12.0
+
 ## 0.0.17
 
 ### Patch Changes
