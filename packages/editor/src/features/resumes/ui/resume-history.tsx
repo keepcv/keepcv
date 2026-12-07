@@ -5,9 +5,9 @@ import { Badge } from "../../../components/ui/badge.js";
 import { Button } from "../../../components/ui/button.js";
 import { Panel, PanelBody, PanelHeader } from "../../../components/ui/panel.js";
 import type { ApiClient } from "../../../lib/api.js";
+import { useHost } from "../../../lib/host.js";
 import {
   type Star,
-  useCaptureVersion,
   useRestoreVersion,
   useSnapshots,
   useStarVersion,
@@ -186,7 +186,7 @@ function ExportVersion({ client, row }: { client: ApiClient; row: VersionRow }) 
 export function ResumeHistory({ client, resumeId }: { client: ApiClient; resumeId: Uuid }) {
   const versions = useVersions(client, resumeId);
   const snapshots = useSnapshots(client, resumeId);
-  const capture = useCaptureVersion(client, resumeId);
+  const HistoryPanel = useHost().resumeHistoryPanel;
   const restore = useRestoreVersion(client, resumeId);
   const star = useStarVersion(client, resumeId);
   const [chosen, setChosen] = useState<{ a: Uuid; b: Uuid } | null>(null);
@@ -203,24 +203,19 @@ export function ResumeHistory({ client, resumeId }: { client: ApiClient; resumeI
 
   return (
     <div className="space-y-5">
+      {HistoryPanel === undefined ? null : (
+        <HistoryPanel
+          key={resumeId}
+          resumeId={resumeId}
+          versions={rows.map(({ id, seq, when, label }) => ({ id, seq, when, label }))}
+        />
+      )}
       <Panel>
-        <PanelHeader
-          title="Timeline"
-          aside={
-            <Button
-              tone="primary"
-              disabled={capture.isPending}
-              onClick={() => capture.mutate(undefined)}
-            >
-              Save a version
-            </Button>
-          }
-        >
+        <PanelHeader title="Timeline">
           Versions keep your past selections and wording. Star a version to save a named snapshot.
         </PanelHeader>
         <PanelBody>
           {restore.error === null ? null : <Failure error={restore.error} />}
-          {capture.error === null ? null : <Failure error={capture.error} />}
           {star.error === null ? null : <Failure error={star.error} />}
 
           {rows.length === 0 ? (

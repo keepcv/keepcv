@@ -151,6 +151,7 @@ function ResumeWorkspace({
   const patch = usePatchResume(client);
   const archived = useSetResumeArchived(client);
   const capture = useCaptureVersion(client, resume.id, "export");
+  const save = useCaptureVersion(client, resume.id, "manual_save", settings.flush);
   return (
     <div className="@container flex h-full min-h-0 flex-col gap-3">
       <PageHeader
@@ -163,6 +164,9 @@ function ResumeWorkspace({
               beforeExport={settings.flush}
               onExport={(shown) => capture.mutateAsync(shown)}
             />
+            <Button size="sm" pending={save.isPending} onClick={() => save.mutate(undefined)}>
+              Save a version
+            </Button>
             <Rename
               resume={resume}
               onRename={(name) => patch.mutate({ resume, patch: { name } })}
@@ -180,6 +184,7 @@ function ResumeWorkspace({
         {header.target ?? "Choose your content and design, then export your resume."}
         {header.applied === null ? "" : ` - sent ${header.applied}`}
       </PageHeader>
+      {save.error === null ? null : <Failure error={save.error} />}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented label="View">
@@ -203,6 +208,7 @@ function ResumeWorkspace({
           pending={settings.pending !== null}
           error={settings.error}
           retry={settings.flush}
+          savedLabel={save.data === undefined ? undefined : `Version ${save.data.seq} saved.`}
         />
       </div>
       {patch.error === null ? null : <Failure error={patch.error} />}

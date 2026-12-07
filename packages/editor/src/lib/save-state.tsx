@@ -6,16 +6,18 @@ export function SaveState({
   pending,
   error,
   retry,
+  savedLabel = "Saved",
 }: {
   saving: boolean;
   pending: boolean;
   error: unknown;
   retry: () => Promise<boolean>;
+  savedLabel?: string | undefined;
 }) {
   return (
     <div>
       <p role="status" className="text-xs text-text-subtle">
-        {saving ? "Saving" : pending ? "Not saved yet" : "Saved"}
+        {saving ? "Saving" : pending ? "Not saved yet" : savedLabel}
       </p>
       {error === null ? null : (
         <>

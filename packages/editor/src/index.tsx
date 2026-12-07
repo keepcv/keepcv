@@ -9,7 +9,7 @@ import { type EditorPresentation, HostContext } from "./lib/host.js";
 
 export type { DataPagePresentation } from "./features/data/model/presentation.js";
 
-export type { EditorFailure, HostAction } from "./lib/host.js";
+export type { EditorFailure, HostAction, ResumeHistoryPanelProps } from "./lib/host.js";
 
 export interface EditorProps extends EditorPresentation {
   api: ApiClient;
@@ -32,6 +32,7 @@ export function Editor({
   sizing = "viewport",
   hostActions,
   recoveryActions,
+  resumeHistoryPanel,
 }: EditorProps): JSX.Element {
   const connection = useMemo(
     () => ({
@@ -41,7 +42,9 @@ export function Editor({
     [api, queries, recoveryNamespace, assistant, home],
   );
   return (
-    <HostContext.Provider value={{ sizing, hostActions, recoveryActions, signOut, dataPage }}>
+    <HostContext.Provider
+      value={{ sizing, hostActions, recoveryActions, signOut, dataPage, resumeHistoryPanel }}
+    >
       <div
         className={
           sizing === "container"

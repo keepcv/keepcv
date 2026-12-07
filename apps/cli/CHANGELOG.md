@@ -1,5 +1,11 @@
 # @keepcv/cli
 
+## 0.3.3
+
+### Patch Changes
+
+- Ship the editor with the new version save action in the resume header.
+
 ## 0.3.2
 
 ### Patch Changes
