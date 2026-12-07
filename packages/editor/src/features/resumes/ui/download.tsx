@@ -161,7 +161,7 @@ export function DownloadResume({
             ? "Recording export history"
             : history === "saved"
               ? "Export recorded in history"
-              : "The export is available, but its version could not be saved. Export again when the store is available."}
+              : "The file was exported. Its version could not be saved."}
         </p>
       )}
       {open ? (

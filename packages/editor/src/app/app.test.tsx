@@ -6,7 +6,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DRAFT_AFTER_MS } from "../features/phrasings/model/editor.js";
-import { HostContext, type ResumeHistoryPanelProps } from "../lib/host.js";
+import { HostContext, type ResumeHistoryPanelProps, type ResumeTab } from "../lib/host.js";
 import {
   addContactChannel,
   addCustomSection,
@@ -36,6 +36,7 @@ function mount(
   answer: (url: string, init?: RequestInit) => Response,
   path = "/overview",
   resumeHistoryPanel?: (props: ResumeHistoryPanelProps) => React.JSX.Element,
+  resumeTab?: ResumeTab,
 ): void {
   vi.stubGlobal(
     "fetch",
@@ -51,7 +52,7 @@ function mount(
   });
 
   render(
-    <HostContext.Provider value={{ resumeHistoryPanel }}>
+    <HostContext.Provider value={{ resumeHistoryPanel, resumeTab }}>
       <QueryClientProvider client={queries}>
         <RouterProvider router={router} />
       </QueryClientProvider>
@@ -1218,6 +1219,31 @@ describe("a resume's history", () => {
     expect(screen.queryByText("Selected resume version 1")).not.toBeInTheDocument();
     press("Save a version");
     expect(await screen.findByText("Selected resume version 1")).toBeInTheDocument();
+  });
+
+  it("opens the host resume tab after History and keeps the timeline separate", async () => {
+    const { server, resumeId } = aVersionedResume();
+    const resumeTab: ResumeTab = {
+      id: "attachments",
+      label: "Attachments",
+      panel: ({ resumeId: current, versions }) => (
+        <p>
+          {current === resumeId
+            ? `Attachment tools with ${versions.length} saved versions`
+            : "Wrong resume"}
+        </p>
+      ),
+    };
+    mount(server.answer, `/resumes/${resumeId}?view=attachments`, undefined, resumeTab);
+    await screen.findByText("Attachment tools with 0 saved versions");
+    const modes = within(screen.getByRole("navigation", { name: "View" })).getAllByRole("link");
+    expect(modes.slice(-2).map((link) => link.textContent)).toEqual(["History", "Attachments"]);
+    expect(screen.queryByRole("heading", { name: "Timeline" })).not.toBeInTheDocument();
+    press("Save a version");
+    await screen.findByText("Attachment tools with 1 saved versions");
+    fireEvent.click(screen.getByRole("link", { name: "History" }));
+    await screen.findByRole("heading", { name: "Timeline" });
+    expect(screen.queryByText("Attachment tools with 1 saved versions")).not.toBeInTheDocument();
   });
 
   // The pinned wordings come back resolved, so reading what changed costs no

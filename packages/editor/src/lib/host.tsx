@@ -1,5 +1,6 @@
 import type { Problem, Uuid } from "@keepcv/schema";
 import { type ComponentType, createContext, useContext } from "react";
+import type { GlyphName } from "../components/icon/glyphs.js";
 import type { DataPagePresentation } from "../features/data/model/presentation.js";
 
 export type HostAction = { id: string; label: string } & (
@@ -16,6 +17,13 @@ export interface ResumeHistoryPanelProps {
   versions: readonly { id: Uuid; seq: number; when: string; label: string | null }[];
 }
 
+export interface ResumeTab {
+  id: string;
+  label: string;
+  icon?: GlyphName;
+  panel: ComponentType<ResumeHistoryPanelProps>;
+}
+
 export interface EditorPresentation {
   sizing?: "viewport" | "container" | undefined;
   hostActions?: readonly HostAction[] | undefined;
@@ -23,6 +31,7 @@ export interface EditorPresentation {
   signOut?: (() => void) | undefined;
   dataPage?: DataPagePresentation | undefined;
   resumeHistoryPanel?: ComponentType<ResumeHistoryPanelProps> | undefined;
+  resumeTab?: ResumeTab | undefined;
 }
 export const HostContext = createContext<EditorPresentation>({});
 export const useHost = () => useContext(HostContext);

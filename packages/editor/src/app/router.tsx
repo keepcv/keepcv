@@ -19,7 +19,7 @@ import { ProfileScreen } from "../features/profile/ui/profile-screen.js";
 import { MissingRecord, RecordDetail } from "../features/records/ui/record-detail.js";
 import { RecordForm } from "../features/records/ui/record-form.js";
 import { RecordList } from "../features/records/ui/record-list.js";
-import { RESUME_VIEWS, ResumeDetailScreen } from "../features/resumes/ui/resume-detail.js";
+import { ResumeDetailScreen } from "../features/resumes/ui/resume-detail.js";
 import { ResumeList } from "../features/resumes/ui/resume-list.js";
 import { RoleProfileList } from "../features/role-profiles/ui/role-profile-list.js";
 import { SearchResults } from "../features/search/ui/search-results.js";
@@ -397,7 +397,7 @@ const resumeRoute = createRoute({
   path: "/resumes/$resumeId",
   params: { parse: ({ resumeId }) => ({ resumeId: uuidSchema.parse(resumeId) }) },
   validateSearch: z.object({
-    view: z.enum(RESUME_VIEWS).default("composition"),
+    view: z.string().default("composition"),
     template: z.string().optional(),
   }),
   component: function ResumeScreen() {

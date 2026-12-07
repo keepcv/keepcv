@@ -1703,6 +1703,8 @@ The resume header can save a version beside Export and flushes pending design
 settings first. An optional resumeHistoryPanel receives the current resume ID
 and summaries from its own version timeline. The host provides the panel
 component and owns its actions. It does not receive the store or version manifests.
+An optional resumeTab uses the same version summaries in a separate view
+after History. A distinct lowercase route ID supports direct links.
 
 Capabilities describe effective generation formats. Selection hints and local
 checks follow them; detected stored types and current server policy decide

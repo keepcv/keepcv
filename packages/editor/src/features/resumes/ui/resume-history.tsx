@@ -183,10 +183,19 @@ function ExportVersion({ client, row }: { client: ApiClient; row: VersionRow }) 
   );
 }
 
-export function ResumeHistory({ client, resumeId }: { client: ApiClient; resumeId: Uuid }) {
+export function ResumeHistory({
+  client,
+  resumeId,
+  extensionOnly = false,
+}: {
+  client: ApiClient;
+  resumeId: Uuid;
+  extensionOnly?: boolean;
+}) {
   const versions = useVersions(client, resumeId);
   const snapshots = useSnapshots(client, resumeId);
-  const HistoryPanel = useHost().resumeHistoryPanel;
+  const host = useHost();
+  const HistoryPanel = extensionOnly ? host.resumeTab?.panel : host.resumeHistoryPanel;
   const restore = useRestoreVersion(client, resumeId);
   const star = useStarVersion(client, resumeId);
   const [chosen, setChosen] = useState<{ a: Uuid; b: Uuid } | null>(null);
@@ -195,6 +204,15 @@ export function ResumeHistory({ client, resumeId }: { client: ApiClient; resumeI
   if (versions.data === undefined) return <Skeleton rows={3} />;
 
   const rows = versionRows(versions.data, snapshots.data ?? []);
+  const panel =
+    HistoryPanel === undefined ? null : (
+      <HistoryPanel
+        key={resumeId}
+        resumeId={resumeId}
+        versions={rows.map(({ id, seq, when, label }) => ({ id, seq, when, label }))}
+      />
+    );
+  if (extensionOnly) return panel;
   const newest = rows[0];
   const previous = rows[1];
   const compare =
@@ -203,13 +221,7 @@ export function ResumeHistory({ client, resumeId }: { client: ApiClient; resumeI
 
   return (
     <div className="space-y-5">
-      {HistoryPanel === undefined ? null : (
-        <HistoryPanel
-          key={resumeId}
-          resumeId={resumeId}
-          versions={rows.map(({ id, seq, when, label }) => ({ id, seq, when, label }))}
-        />
-      )}
+      {panel}
       <Panel>
         <PanelHeader title="Timeline">
           Versions keep your past selections and wording. Star a version to save a named snapshot.

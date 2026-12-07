@@ -7,6 +7,7 @@ import { NameBox } from "../../../components/ui/name-box.js";
 import { PageHeader } from "../../../components/ui/page.js";
 import { Segment, Segmented } from "../../../components/ui/segmented.js";
 import type { ApiClient } from "../../../lib/api.js";
+import { type ResumeTab, useHost } from "../../../lib/host.js";
 import { SaveState } from "../../../lib/save-state.js";
 import { type ResumeSettings, useResumeSettings } from "../api/use-resume-settings.js";
 import { usePatchResume, useSetResumeArchived } from "../api/use-resumes.js";
@@ -33,6 +34,7 @@ const VIEW_ICONS = {
   preview: "template",
   history: "history",
 } as const;
+type ActiveView = ResumeView | "extension";
 
 function Rename({ resume, onRename }: { resume: Resume; onRename: (name: string) => void }) {
   const [naming, setNaming] = useState(false);
@@ -95,14 +97,19 @@ function Chosen({
   client: ApiClient;
   detail: ResumeDetail;
   settings: ResumeSettings;
-  view: ResumeView;
+  view: ActiveView;
   suggestedTemplateId?: string | undefined;
 }) {
   switch (view) {
+    case "extension":
     case "history":
       return (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <ResumeHistory client={client} resumeId={detail.resume.id} />
+          <ResumeHistory
+            client={client}
+            resumeId={detail.resume.id}
+            extensionOnly={view === "extension"}
+          />
         </div>
       );
     case "target":
@@ -137,13 +144,15 @@ function ResumeWorkspace({
   detail,
   document,
   view,
+  extension,
   suggestedTemplateId,
 }: {
   store: Store;
   client: ApiClient;
   detail: ResumeDetail;
   document: ResumeDocument;
-  view: ResumeView;
+  view: ActiveView;
+  extension?: ResumeTab | undefined;
   suggestedTemplateId?: string | undefined;
 }) {
   const { header, resume } = detail;
@@ -187,7 +196,7 @@ function ResumeWorkspace({
       {save.error === null ? null : <Failure error={save.error} />}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented label="View">
+          <Segmented label="View" wrap={extension !== undefined}>
             {RESUME_VIEWS.map((option) => (
               <Segment
                 key={option}
@@ -200,6 +209,17 @@ function ResumeWorkspace({
                 {VIEW_LABELS[option]}
               </Segment>
             ))}
+            {extension && (
+              <Segment
+                to="/resumes/$resumeId"
+                params={{ resumeId: resume.id }}
+                search={{ view: extension.id }}
+                active={view === "extension"}
+                icon={extension.icon ?? "link"}
+              >
+                {extension.label}
+              </Segment>
+            )}
           </Segmented>
           {header.isArchived ? <Badge tone="warning">Archived</Badge> : null}
         </div>
@@ -241,10 +261,18 @@ export function ResumeDetailScreen({
   store: Store;
   client: ApiClient;
   resumeId: Uuid;
-  view: ResumeView;
+  view: string;
   asOf: string;
   suggestedTemplateId?: string | undefined;
 }) {
+  const tab = useHost().resumeTab;
+  const extension =
+    tab && /^[a-z][a-z0-9-]{0,39}$/.test(tab.id) && !RESUME_VIEWS.some((item) => item === tab.id)
+      ? tab
+      : undefined;
+  const activeView =
+    RESUME_VIEWS.find((item) => item === view) ??
+    (view === extension?.id ? "extension" : "composition");
   const detail = resumeDetail(store, resumeId, asOf);
   if (detail === undefined)
     return (
@@ -260,7 +288,8 @@ export function ResumeDetailScreen({
       client={client}
       detail={detail}
       document={detail.document}
-      view={view}
+      view={activeView}
+      extension={extension}
       suggestedTemplateId={suggestedTemplateId}
     />
   );
