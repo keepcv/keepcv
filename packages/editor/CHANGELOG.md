@@ -1,5 +1,11 @@
 # @keepcv/editor
 
+## 0.11.0
+
+### Minor Changes
+
+- 15b16f8: Save a version from the resume header beside Export. Embedded editors can render a panel in History using only that resume's saved version summaries.
+
 ## 0.10.2
 
 ### Patch Changes
