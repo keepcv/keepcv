@@ -1,5 +1,11 @@
 # @keepcv/editor
 
+## 0.12.0
+
+### Minor Changes
+
+- 84b5c07: Embedded editors can add a named resume tab after History. Its panel receives the current resume's saved version summaries.
+
 ## 0.11.0
 
 ### Minor Changes
