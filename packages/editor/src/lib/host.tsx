@@ -1,5 +1,5 @@
-import type { Problem } from "@keepcv/schema";
-import { createContext, useContext } from "react";
+import type { Problem, Uuid } from "@keepcv/schema";
+import { type ComponentType, createContext, useContext } from "react";
 import type { DataPagePresentation } from "../features/data/model/presentation.js";
 
 export type HostAction = { id: string; label: string } & (
@@ -11,12 +11,18 @@ export interface EditorFailure {
   problem?: Problem;
   retryAfter?: string;
 }
+export interface ResumeHistoryPanelProps {
+  resumeId: Uuid;
+  versions: readonly { id: Uuid; seq: number; when: string; label: string | null }[];
+}
+
 export interface EditorPresentation {
   sizing?: "viewport" | "container" | undefined;
   hostActions?: readonly HostAction[] | undefined;
   recoveryActions?: ((failure: EditorFailure) => readonly HostAction[]) | undefined;
   signOut?: (() => void) | undefined;
   dataPage?: DataPagePresentation | undefined;
+  resumeHistoryPanel?: ComponentType<ResumeHistoryPanelProps> | undefined;
 }
 export const HostContext = createContext<EditorPresentation>({});
 export const useHost = () => useContext(HostContext);

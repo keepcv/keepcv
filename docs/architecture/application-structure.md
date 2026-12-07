@@ -1699,6 +1699,11 @@ server Retry-After context across root, save and assistant failures. They render
 explicit actions and never authorize or automatically replay operations. Omitted
 ports preserve standalone behavior. No accounting, auth engine or registry is added.
 
+The resume header can save a version beside Export and flushes pending design
+settings first. An optional resumeHistoryPanel receives the current resume ID
+and summaries from its own version timeline. The host provides the panel
+component and owns its actions. It does not receive the store or version manifests.
+
 Capabilities describe effective generation formats. Selection hints and local
 checks follow them; detected stored types and current server policy decide
 admission. Unavailable generation types never remove originals or resume export.

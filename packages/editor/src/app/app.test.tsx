@@ -6,6 +6,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DRAFT_AFTER_MS } from "../features/phrasings/model/editor.js";
+import { HostContext, type ResumeHistoryPanelProps } from "../lib/host.js";
 import {
   addContactChannel,
   addCustomSection,
@@ -31,7 +32,11 @@ import {
 import { jsonOf, storeServer } from "../store-server.harness.js";
 import { buildRouter } from "./router.js";
 
-function mount(answer: (url: string, init?: RequestInit) => Response, path = "/overview"): void {
+function mount(
+  answer: (url: string, init?: RequestInit) => Response,
+  path = "/overview",
+  resumeHistoryPanel?: (props: ResumeHistoryPanelProps) => React.JSX.Element,
+): void {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => Promise.resolve(answer(String(url), init))),
@@ -46,9 +51,11 @@ function mount(answer: (url: string, init?: RequestInit) => Response, path = "/o
   });
 
   render(
-    <QueryClientProvider client={queries}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
+    <HostContext.Provider value={{ resumeHistoryPanel }}>
+      <QueryClientProvider client={queries}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </HostContext.Provider>,
   );
 }
 
@@ -1177,10 +1184,13 @@ describe("a resume's history", () => {
 
   it("saves a version, and saving again with nothing changed keeps one", async () => {
     const { server, resumeId } = aVersionedResume();
-    mount(server.answer, `/resumes/${resumeId}?view=history`);
+    mount(server.answer, `/resumes/${resumeId}`);
 
     await screen.findByRole("button", { name: "Save a version" });
+    expect(screen.getByRole("button", { name: "Export PDF" })).toBeInTheDocument();
     press("Save a version");
+    expect(await screen.findByText("Version 1 saved.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "History" }));
     const timeline = await screen.findByRole("list", { name: "Versions of this resume" });
     expect(await within(timeline).findByText("#1")).toBeInTheDocument();
 
@@ -1189,6 +1199,25 @@ describe("a resume's history", () => {
       expect(server.versions).toHaveLength(1);
     });
     expect(within(timeline).queryByText("#2")).not.toBeInTheDocument();
+  });
+
+  it("gives the host panel only the current timeline and refreshes it after a save", async () => {
+    const { server, resumeId } = aVersionedResume();
+    function HostPanel({ resumeId: current, versions }: ResumeHistoryPanelProps) {
+      expect(current).toBe(resumeId);
+      for (const version of versions) {
+        expect(Object.keys(version)).toEqual(["id", "seq", "when", "label"]);
+      }
+      return (
+        <p>{versions.map((version) => `Selected resume version ${version.seq}`).join(", ")}</p>
+      );
+    }
+
+    mount(server.answer, `/resumes/${resumeId}?view=history`, HostPanel);
+    await screen.findByRole("heading", { name: "Timeline" });
+    expect(screen.queryByText("Selected resume version 1")).not.toBeInTheDocument();
+    press("Save a version");
+    expect(await screen.findByText("Selected resume version 1")).toBeInTheDocument();
   });
 
   // The pinned wordings come back resolved, so reading what changed costs no

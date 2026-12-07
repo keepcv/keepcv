@@ -53,12 +53,16 @@ export function useCaptureVersion(
   client: ApiClient,
   resumeId: Uuid,
   trigger: "export" | "manual_save" = "manual_save",
+  flush?: () => Promise<boolean>,
 ) {
   const queries = useQueryClient();
 
   return useMutation({
-    mutationFn: async (document: ResumeDocument | undefined): Promise<ResumeVersion> =>
-      resumeVersionSchema.parse(
+    mutationFn: async (document: ResumeDocument | undefined): Promise<ResumeVersion> => {
+      if (flush !== undefined && !(await flush())) {
+        throw new Error("Resume settings could not be saved. Retry before saving a version.");
+      }
+      return resumeVersionSchema.parse(
         await unwrap(
           await client.v1["resume-versions"].$post({
             json: {
@@ -75,7 +79,8 @@ export function useCaptureVersion(
             },
           }),
         ),
-      ),
+      );
+    },
     onSettled: async () => {
       await queries.invalidateQueries({ queryKey: versionsKey(resumeId) });
     },
