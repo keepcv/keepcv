@@ -185,11 +185,6 @@ function ResumeWorkspace({
         {header.applied === null ? "" : ` - sent ${header.applied}`}
       </PageHeader>
       {save.error === null ? null : <Failure error={save.error} />}
-      {save.data === undefined ? null : (
-        <p role="status" className="shrink-0 text-xs text-text-subtle">
-          Version {save.data.seq} saved.
-        </p>
-      )}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented label="View">
@@ -213,6 +208,7 @@ function ResumeWorkspace({
           pending={settings.pending !== null}
           error={settings.error}
           retry={settings.flush}
+          savedLabel={save.data === undefined ? undefined : `Version ${save.data.seq} saved.`}
         />
       </div>
       {patch.error === null ? null : <Failure error={patch.error} />}
