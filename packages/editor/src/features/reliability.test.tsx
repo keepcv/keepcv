@@ -204,7 +204,9 @@ it("still downloads when export history is unavailable", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Download HTML" }));
   await waitFor(() => expect(blobs).toHaveLength(1));
   expect(await blobs[0]?.text()).toContain("<!doctype html>");
-  expect(await screen.findByText(/its version could not be saved/)).toBeInTheDocument();
+  expect(
+    await screen.findByText("The file was exported. Its version could not be saved."),
+  ).toBeInTheDocument();
   expect(server.versions).toHaveLength(0);
 });
 
