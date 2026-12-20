@@ -19,6 +19,7 @@
     "url": "https://github.com/keepcv/keepcv/issues"
   },
   "homepage": "https://github.com/keepcv/keepcv/tree/main/apps/cli#readme",
+  "funding": "https://ko-fi.com/nipunrautela",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"

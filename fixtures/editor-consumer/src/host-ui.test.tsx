@@ -47,6 +47,7 @@ it("mounts an installed hosted editor, retains its draft through host updates an
       />,
     );
     await screen.findByRole("button", { name: "Review my career" });
+    expect(screen.queryByRole("link", { name: /Documentation/ })).not.toBeInTheDocument();
     const input = screen.getByRole("textbox", { name: "What would you like to do?" });
     fireEvent.change(input, { target: { value: "Review synthetic career" } });
     view.rerender(
@@ -56,10 +57,27 @@ it("mounts an installed hosted editor, retains its draft through host updates an
         recoveryNamespace="synthetic-owner"
         sizing="container"
         hostActions={[{ id: "privacy", label: "Privacy settings", href: "/privacy" }]}
+        headerLink={{
+          label: "Documentation",
+          href: "https://docs.example.com/editor",
+          icon: "info",
+        }}
       />,
     );
     expect(input).toHaveValue("Review synthetic career");
     expect(screen.getByRole("link", { name: "Privacy settings" })).toBeInTheDocument();
+    const documentation = screen.getByRole("link", { name: "Documentation (opens in a new tab)" });
+    expect(documentation).toHaveAttribute("href", "https://docs.example.com/editor");
+    expect(documentation).toHaveAttribute("target", "_blank");
+    expect(documentation).toHaveAttribute("rel", "noopener noreferrer");
+    expect(documentation.querySelector(".lucide-info")).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Browse" }));
+    expect(
+      screen
+        .getAllByRole("link", { name: "Documentation (opens in a new tab)" })
+        .some((link) => link.closest("nav")),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Close the navigation" }));
     fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
     expect(
       await screen.findByRole("dialog", { name: "Share with the assistant" }),

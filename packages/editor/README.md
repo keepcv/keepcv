@@ -186,6 +186,7 @@ const hostActions: HostAction[] = [
 <div style={{ height: "70dvh", minHeight: 0 }}>
   <Editor api={api} queries={queries} sizing="container"
     recoveryNamespace={connectedStoreKey} hostActions={hostActions}
+    headerLink={{ label: "Documentation", href: "https://docs.example.com/editor" }}
     recoveryActions={(failure) => failure.problem?.status === 401
       ? [{ id: "sign-in", label: "Sign in again", href: "/sign-in" }]
       : [{ id: "support", label: "Contact support", href: "/help" }]} />
@@ -195,7 +196,11 @@ const hostActions: HostAction[] = [
 Host actions appear in System navigation, including the collapsed rail and
 mobile sheet. Use unique stable ids and explicit labels. Links use ordinary
 browser navigation to HTTP(S) destinations; callbacks receive no career data.
-They do not enter the editor's internal route tree. Recovery actions receive
+They do not enter the editor's internal route tree. The optional `headerLink`
+appears in the desktop header and moves to System navigation on narrow
+screens. Supply an optional editor glyph with `icon`. The link opens its
+HTTP(S) destination in a new tab without a referrer.
+Recovery actions receive
 `EditorFailure`: message, optional typed `problem`, and optional `retryAfter`
 containing the server's exact header value (seconds or HTTP date). Unknown and
 legacy stream failures retain a message without invented status. Recovery

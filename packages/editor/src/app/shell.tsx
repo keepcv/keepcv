@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button.js";
 import { Kbd } from "../components/ui/kbd.js";
 import { CommandPalette } from "../features/search/ui/command-palette.js";
 import { cn } from "../lib/cn.js";
+import { HostHeaderLink } from "../lib/host.js";
 import { useTheme } from "../lib/theme.js";
 import { Brand, Navigation } from "./navigation.js";
 import { ThemeToggle } from "./theme-toggle.js";
@@ -149,6 +150,9 @@ export function Shell({
                 setPalette(true);
               }}
             />
+            {conversationPage ? null : (
+              <HostHeaderLink className="ml-auto hidden max-w-56 lg:inline-flex" />
+            )}
           </div>
         </header>
 

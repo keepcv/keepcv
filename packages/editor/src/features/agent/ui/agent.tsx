@@ -4,6 +4,7 @@ import { Logo } from "../../../components/brand/logo.js";
 import { Icon } from "../../../components/icon/icon.js";
 import { Button } from "../../../components/ui/button.js";
 import { Dialog } from "../../../components/ui/dialog.js";
+import { HostHeaderLink } from "../../../lib/host.js";
 import { Composer } from "./composer.js";
 import { useAgent } from "./context.js";
 import { Transcript } from "./conversation.js";
@@ -114,6 +115,7 @@ export function AgentHome({ historyOnly = false }: { historyOnly?: boolean }) {
               onClick={() => agent.setId(null)}
             />
           ) : null}
+          <HostHeaderLink className="hidden max-w-56 lg:inline-flex" />
         </div>
       </header>
 

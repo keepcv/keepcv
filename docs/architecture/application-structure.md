@@ -1694,7 +1694,9 @@ its cache or unsent input. Connection inputs still define owner lifecycle.
 
 Optional hostActions use one labeled link/callback model in System navigation,
 including collapsed and mobile states. HTTP(S) host links use browser navigation,
-not internal routes. Optional recoveryActions receive safe message, Problem and
+not internal routes. The optional headerLink puts one host-provided HTTP(S) link
+in the desktop header or the mobile System navigation. It opens in a new tab
+without a referrer. Optional recoveryActions receive safe message, Problem and
 server Retry-After context across root, save and assistant failures. They render
 explicit actions and never authorize or automatically replay operations. Omitted
 ports preserve standalone behavior. No accounting, auth engine or registry is added.
