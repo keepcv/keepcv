@@ -264,6 +264,10 @@ That token is minted per launch and held in memory, so it changes every time and
 never lands on disk. A password does land on disk, hashed; the secret that signs
 sessions sits beside it, and rotating it is what ending every session means.
 
+## Support KeepCV
+
+[Tip the maintainer on Ko-fi](https://ko-fi.com/nipunrautela) to support KeepCV development.
+
 ## Licence
 
 MIT

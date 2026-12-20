@@ -7,7 +7,7 @@ import type { GlyphName } from "../components/icon/glyphs.js";
 import { Icon } from "../components/icon/icon.js";
 import { KIND_LABELS } from "../features/records/model/record-rows.js";
 import { cn } from "../lib/cn.js";
-import { HostActions, useHost } from "../lib/host.js";
+import { HostActions, HostHeaderLink, useHost } from "../lib/host.js";
 
 // The whole marker lives here rather than being coloured in from a transparent
 // one in `rowClass`: the router appends this instead of merging it, so both
@@ -251,6 +251,9 @@ export function Navigation({
           collapsed={collapsed}
           onSelect={onHostSelect}
         />
+        {onHostSelect ? (
+          <HostHeaderLink className="inline-flex self-start" onSelect={onHostSelect} />
+        ) : null}
         {onSignOut === undefined ? null : (
           <button
             type="button"

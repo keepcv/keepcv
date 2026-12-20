@@ -58,6 +58,7 @@ function HostedEditor() {
           sizing="container"
           recoveryNamespace={connection.owner}
           hostActions={[account]}
+          headerLink={{ label: "Documentation", href: "https://docs.example.com/editor" }}
           recoveryActions={(failure) =>
             failure.problem?.status === 401
               ? [{ id: "signin", label: "Sign in again", href: "/sign-in.html" }]

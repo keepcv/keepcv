@@ -104,6 +104,10 @@ See [Contributing](CONTRIBUTING.md#getting-set-up) for setup, local development
 and checks. The [documentation index](docs/README.md) links product guides,
 package usage and architecture specifications.
 
+## Support KeepCV
+
+[Tip the maintainer on Ko-fi](https://ko-fi.com/nipunrautela) to support KeepCV development.
+
 ## Security
 
 KeepCV holds sensitive personal data. See [SECURITY.md](SECURITY.md) for the

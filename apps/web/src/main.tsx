@@ -16,6 +16,12 @@ const queries = new QueryClient({
   },
 });
 
+const supportLink = {
+  label: "Support",
+  href: "https://ko-fi.com/nipunrautela",
+  icon: "support",
+} as const;
+
 function App({ token, canSignOut }: { token: string | undefined; canSignOut: boolean }) {
   const [api] = useState(() =>
     createClient(window.location.origin, token === undefined ? {} : { sessionToken: token }),
@@ -27,7 +33,7 @@ function App({ token, canSignOut }: { token: string | undefined; canSignOut: boo
         }
       : undefined,
   );
-  return <Editor api={api} queries={queries} signOut={onSignOut} />;
+  return <Editor api={api} queries={queries} signOut={onSignOut} headerLink={supportLink} />;
 }
 
 // Every route under the router would only render the same 401, so nothing that

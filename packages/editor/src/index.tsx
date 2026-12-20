@@ -30,6 +30,7 @@ export function Editor({
   assistant,
   home,
   sizing = "viewport",
+  headerLink,
   hostActions,
   recoveryActions,
   resumeHistoryPanel,
@@ -46,6 +47,7 @@ export function Editor({
     <HostContext.Provider
       value={{
         sizing,
+        headerLink,
         hostActions,
         recoveryActions,
         signOut,
