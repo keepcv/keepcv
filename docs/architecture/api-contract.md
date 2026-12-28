@@ -183,6 +183,7 @@ GET    /v1/resume-versions             ?resumeId=
 POST   /v1/resume-versions             { id, resumeId, trigger, expectedDocumentHash?, locale? } - the store captures the manifest
 GET    /v1/resume-versions/diff        ?a=&b=  only what differs, wordings resolved
 GET    /v1/resume-versions/:id         the version and the manifest it pinned
+DELETE /v1/resume-versions/:id         remove one unreferenced saved version
 GET    /v1/resume-versions/:id/document          what it said, in the words it pinned
 POST   /v1/resume-versions/:id/restore { id } - the version this appends
 CRUD   /v1/resume-snapshots            ?resumeId=&archived=

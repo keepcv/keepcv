@@ -8,6 +8,7 @@ import type { ApiClient } from "../../../lib/api.js";
 import { useHost } from "../../../lib/host.js";
 import {
   type Star,
+  useRemoveVersion,
   useRestoreVersion,
   useSnapshots,
   useStarVersion,
@@ -197,6 +198,7 @@ export function ResumeHistory({
   const host = useHost();
   const HistoryPanel = extensionOnly ? host.resumeTab?.panel : host.resumeHistoryPanel;
   const restore = useRestoreVersion(client, resumeId);
+  const remove = useRemoveVersion(client, resumeId);
   const star = useStarVersion(client, resumeId);
   const [chosen, setChosen] = useState<{ a: Uuid; b: Uuid } | null>(null);
 
@@ -216,7 +218,9 @@ export function ResumeHistory({
   const newest = rows[0];
   const previous = rows[1];
   const compare =
-    chosen ??
+    (chosen && rows.some((row) => row.id === chosen.a) && rows.some((row) => row.id === chosen.b)
+      ? chosen
+      : null) ??
     (newest !== undefined && previous !== undefined ? { a: previous.id, b: newest.id } : null);
 
   return (
@@ -229,6 +233,7 @@ export function ResumeHistory({
         <PanelBody>
           {restore.error === null ? null : <Failure error={restore.error} />}
           {star.error === null ? null : <Failure error={star.error} />}
+          {remove.error === null ? null : <Failure error={remove.error} />}
 
           {rows.length === 0 ? (
             <p className="text-sm text-text-muted">
@@ -255,6 +260,15 @@ export function ResumeHistory({
                     }}
                   />
                   <ExportVersion client={client} row={row} />
+                  <Button
+                    disabled={remove.isPending || row.snapshot !== undefined}
+                    onClick={() => {
+                      if (window.confirm(`Remove saved Version #${row.seq} from this timeline?`))
+                        remove.mutate(row.id);
+                    }}
+                  >
+                    Remove version
+                  </Button>
                   <Button
                     disabled={restore.isPending || row.seq === newest?.seq}
                     onClick={() => {

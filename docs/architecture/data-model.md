@@ -24,7 +24,7 @@ save is how that risk becomes real.
 
 **P-B - Nothing the user authored is destroyed.**
 Soft-delete everywhere, append-only phrasing revisions,
-append-only resume versions. Hard deletion is a separate, explicit
+immutable resume versions. Hard deletion is a separate, explicit
 operation.
 
 **P-C - Denormalise for reading, normalise for writing.**
@@ -1183,7 +1183,7 @@ resume_snapshot (
   note  text null,
   starred_at timestamptz not null default now(),
   foreign key (owner_id, resume_version_id)
-    references resume_version (owner_id, id) on delete cascade,
+    references resume_version (owner_id, id),
   unique (owner_id, resume_version_id)
 )
 
@@ -1200,10 +1200,16 @@ resume_content_ref (              -- DERIVED index; rebuildable from manifests
 create index on resume_content_ref (owner_id, ref_kind, ref_id);
 ```
 
-**A version is append-only, like a phrasing revision**, and held that way by the
+**A version's contents are immutable, like a phrasing revision**, and held that way by the
 same mechanism: a hand-written trigger at the end of the migration refuses any
 update. With the rule living only in the repository, one stray `set` would
 rewrite what a version claims was sent.
+
+Explicit removal deletes one saved version and its derived usage entries.
+Snapshot and restore references protect the version, including from races with
+a new reference. No authored record, working composition, wording revision,
+snapshot or other saved version changes. Version numbers address the current
+timeline and the version ID identifies the capture.
 
 **No `current_version_id` on `resume`.** The current version is `max(seq)`, and
 "is there anything unsaved" is a comparison of the working manifest's hash with

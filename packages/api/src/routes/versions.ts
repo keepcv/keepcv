@@ -1,5 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
+  ConstraintViolationError,
   captureManifest,
   diffManifests,
   documentContentHash,
@@ -128,6 +129,22 @@ const readVersionDocument = createRoute({
   },
 });
 
+const removeVersion = createRoute({
+  method: "delete",
+  path: `${versionsPath}/{id}`,
+  tags: ["resume versions"],
+  summary: "Remove a saved version",
+  description:
+    "Only the selected version is removed. Snapshots and restore history protect the versions they reference.",
+  request: { params: idParam },
+  responses: {
+    ...sessionRequired,
+    204: { description: "the saved version was removed" },
+    404: noVersion,
+    422: problemResponse("this version is still referenced"),
+  },
+});
+
 const restoreVersion = createRoute({
   method: "post",
   path: `${versionsPath}/{id}/restore`,
@@ -252,6 +269,35 @@ export function versionRoutes(unitOfWork: UnitOfWork) {
         await forRequest(unitOfWork, c).run(async (r) => await r.versions.get(id)),
         200,
       );
+    })
+    .openapi(removeVersion, async (c) => {
+      const { id } = c.req.valid("param");
+      try {
+        await forRequest(unitOfWork, c).run(async (r) => await r.versions.remove(id));
+      } catch (error) {
+        if (error instanceof ConstraintViolationError && error.kind === "foreignKey") {
+          const detail =
+            error.constraint === "resume_snapshot_version_fk"
+              ? "A Snapshot still uses this version."
+              : error.constraint === "resume_version_restored_from_fk"
+                ? "A later restore references this version."
+                : "Another saved item still uses this version.";
+          return c.json(
+            {
+              type: "about:blank",
+              title: "Version still in use",
+              detail,
+              status: 422,
+              instance: c.req.path,
+              constraint: error.constraint,
+            },
+            422,
+            { "content-type": "application/problem+json" },
+          );
+        }
+        throw error;
+      }
+      return c.body(null, 204);
     })
     .openapi(readVersionDocument, async (c) => {
       const { id } = c.req.valid("param");
