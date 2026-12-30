@@ -1,0 +1,21 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+<g stroke="none">
+<g transform="translate(4 42) scale(1.65)" fill="var(--brand-text)">
+<!-- drawer -->
+</g>
+<path d="M111 92h29" stroke="var(--brand-text)" stroke-width="2" stroke-dasharray="3 5">
+</path>
+<circle cx="140" cy="92" r="3" fill="var(--brand-text)">
+</circle>
+<rect x="155" y="19" width="67" height="122" rx="5" fill="var(--surface)" stroke="var(--text-muted)" stroke-width="2">
+</rect>
+<path d="M169 38h30M169 52h40M169 114h37M169 126h24" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round">
+</path>
+<rect x="164" y="77" width="49" height="24" rx="3" fill="var(--brand-soft)">
+</rect>
+<circle cx="173" cy="89" r="3" fill="var(--brand-text)">
+</circle>
+<path d="M182 89h22" stroke="var(--brand-text)" stroke-width="2">
+</path>
+</g>
+</svg>

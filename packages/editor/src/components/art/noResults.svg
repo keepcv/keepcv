@@ -1,0 +1,10 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+<rect x="18" y="26" width="80" height="62" rx="4" class="fill-surface">
+</rect>
+<path d="M30 42h44M30 54h36M30 66h22" stroke-opacity="0.4">
+</path>
+<circle cx="102" cy="68" r="25" class="fill-surface text-brand">
+</circle>
+<path d="M120 86l16 16" stroke-width="3" class="text-brand">
+</path>
+</svg>
