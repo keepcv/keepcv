@@ -44,3 +44,16 @@ reuse.
    Restore and purge, cross-owner isolation, restart, and offline catch-up.
    Migrate scheduling only after the recoverable-delete flow has shipped and
    the worker has passed a preview run with synthetic data.
+
+## Local worker ownership
+
+Give the launcher one lifecycle for its automatic backup mirror and the future
+purge task. Each task gets its own schedule and an in-flight guard. During
+shutdown, stop scheduling, drain both, and finish the final mirror before
+closing the store. Show mirror failures in local status so a missed backup
+is visible. Preserve the same backup and restore rules for manual operations.
+
+The assistant's in-memory expiry sweep belongs to the assistant runtime.
+Template rendering and DOCX extraction run in browser Web Workers and follow
+their editor operations. These tasks follow their own cancellation and
+shutdown lifecycles because they depend on live requests or browser state.
