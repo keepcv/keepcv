@@ -103,7 +103,11 @@ export async function verifyMigrationHistory(
     !state.populated ||
     applied.some(({ hash, created_at }, index) => {
       const expected = migrations[index];
-      return expected?.hash !== hash || String(expected?.folderMillis) !== created_at;
+      return (
+        expected === undefined ||
+        expected.hash !== hash ||
+        String(expected.folderMillis) !== created_at
+      );
     })
   ) {
     throw new MigrationHistoryError();
