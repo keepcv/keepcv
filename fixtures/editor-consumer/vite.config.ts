@@ -3,5 +3,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  test: { environment: "jsdom", testTimeout: 30_000 },
+  test: {
+    environment: "jsdom",
+    execArgv: ["--no-experimental-webstorage"],
+    testTimeout: 30_000,
+  },
 });

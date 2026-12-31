@@ -165,7 +165,7 @@ export interface LauncherAuth {
   mode: AuthMode;
   token: string | undefined;
   authenticate: Authenticate;
-  routes: (request: Request) => Promise<Response | undefined>;
+  routes: (request: Request, secureCookies?: boolean) => Promise<Response | undefined>;
   trusts: (remoteAddress: string | undefined) => boolean;
 }
 
@@ -238,9 +238,9 @@ async function readPassword(request: Request): Promise<string | Response> {
   }
 }
 
-function signIn(read: ReadCredentials, ownerId: Uuid): (request: Request) => Promise<Response> {
+function signIn(read: ReadCredentials, ownerId: Uuid) {
   let attempts: { at: number; pending: boolean }[] = [];
-  return async (request) => {
+  return async (request: Request, secureCookies: boolean): Promise<Response> => {
     const now = Date.now();
     attempts = attempts.filter(
       (attempt) => attempt.pending || attempt.at > now - ATTEMPTS_WINDOW_MS,
@@ -264,7 +264,7 @@ function signIn(read: ReadCredentials, ownerId: Uuid): (request: Request) => Pro
       const cookie = sessionCookie(
         mintSession(stored.secret, ownerId),
         SESSION_LASTS_MS / 1000,
-        new URL(request.url).protocol === "https:",
+        secureCookies,
       );
       return reply(undefined, 204, cookie);
     } finally {
@@ -289,7 +289,7 @@ export function launcherAuth(setting: AuthSetting, ownerId: Uuid): LauncherAuth 
     token,
     authenticate,
     trusts: (remoteAddress) => setting.mode !== "proxy" || sameAddress(remoteAddress, setting.from),
-    routes: async (request) => {
+    routes: async (request, secureCookies = new URL(request.url).protocol === "https:") => {
       const { pathname } = new URL(request.url);
       if (pathname === "/auth/mode" && request.method === "GET") {
         // The cookie is `HttpOnly`, so whether it is still good is a question
@@ -303,14 +303,10 @@ export function launcherAuth(setting: AuthSetting, ownerId: Uuid): LauncherAuth 
       if (pathname === "/auth/sign-in" && request.method === "POST") {
         return attempt === undefined
           ? reply({ error: "No password is set." }, 404)
-          : await attempt(request);
+          : await attempt(request, secureCookies);
       }
       if (pathname === "/auth/sign-out" && request.method === "POST") {
-        return reply(
-          undefined,
-          204,
-          sessionCookie("", 0, new URL(request.url).protocol === "https:"),
-        );
+        return reply(undefined, 204, sessionCookie("", 0, secureCookies));
       }
       return undefined;
     },

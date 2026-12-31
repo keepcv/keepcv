@@ -12,6 +12,7 @@ export default defineConfig({
   server: { proxy: { "/v1": "http://127.0.0.1:4319" } },
   test: {
     environment: "jsdom",
+    execArgv: ["--no-experimental-webstorage"],
     setupFiles: ["./src/test-setup.ts"],
   },
 });

@@ -22,5 +22,10 @@ export default defineConfig({
         !id.includes("?url") && external.some((name) => id === name || id.startsWith(`${name}/`)),
     },
   },
-  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], testTimeout: 10_000 },
+  test: {
+    environment: "jsdom",
+    execArgv: ["--no-experimental-webstorage"],
+    setupFiles: ["./src/test-setup.ts"],
+    testTimeout: 10_000,
+  },
 });
