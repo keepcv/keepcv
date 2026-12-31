@@ -467,6 +467,7 @@ export interface AppendedVersion {
 // Nothing here updates a version. `seq` and `manifestHash` are assigned on
 // append, and `usage` reads the index the manifests are projected into.
 export interface ResumeVersionRepository {
+  remove(id: Uuid): Promise<void>;
   list(options?: { resumeId?: Uuid | undefined }): Promise<ResumeVersion[]>;
   get(id: Uuid): Promise<ResumeVersion>;
   append(input: ResumeVersionInput): Promise<AppendedVersion>;

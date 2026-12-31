@@ -109,6 +109,14 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
       return toVersion(await requireVersion(id));
     },
 
+    async remove(id) {
+      const [removed] = await db
+        .delete(resumeVersion)
+        .where(and(ownedVersion(), eq(resumeVersion.id, id)))
+        .returning({ id: resumeVersion.id });
+      if (removed === undefined) throw new NotFoundError("resume version", id);
+    },
+
     async append(input): Promise<AppendedVersion> {
       await requireOwned<ResumeRow>(db, resume, "resume", input.resumeId);
       const manifestHash = manifestHashOf(input.manifest);

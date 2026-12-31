@@ -72,7 +72,7 @@ export const resumeSnapshot = pgTable(
       name: "resume_snapshot_version_fk",
       columns: [table.ownerId, table.resumeVersionId],
       foreignColumns: [resumeVersion.ownerId, resumeVersion.id],
-    }).onDelete("cascade"),
+    }),
   ],
 );
 

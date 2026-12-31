@@ -1,0 +1,18 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+<g stroke="none">
+<g fill="var(--brand-soft)">
+<rect x="67" y="28" width="67" height="65" rx="5" transform="rotate(-7 100 60)">
+</rect>
+<rect x="130" y="48" width="46" height="45" rx="5">
+</rect>
+</g>
+<g fill="none" stroke="var(--brand-text)" stroke-width="2" stroke-linejoin="round">
+<path d="M70 90V42a4 4 0 0 1 4-4h43l10 10v42M137 89V59a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v30">
+</path>
+<path d="M84 57h24M84 69h31M84 81h19">
+</path>
+</g>
+<path fill="var(--brand-text)" fill-rule="evenodd" d="M38 95h164v40a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9Zm64 18v7h36v-7Z">
+</path>
+</g>
+</svg>

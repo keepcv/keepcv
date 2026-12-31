@@ -5,11 +5,32 @@ import { Resvg } from "@resvg/resvg-js";
 import Color from "colorjs.io";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Logo } from "../src/components/brand/logo.js";
+import { createServer } from "vite";
 import { GLYPHS } from "../src/components/icon/glyphs.js";
-import { SPOTS, Spot, type SpotName } from "../src/components/icon/spot.js";
+import type { SpotName } from "../src/components/icon/spot.js";
 
 const root = new URL("../", import.meta.url);
+const vite = await createServer({
+  configFile: false,
+  root: fileURLToPath(root),
+  server: { middlewareMode: true, watch: null, hmr: false },
+  esbuild: { jsx: "automatic" },
+});
+const { Logo, SPOTS, Spot } = await (async () => {
+  try {
+    const [brand, illustrations] = await Promise.all([
+      vite.ssrLoadModule("/src/components/brand/logo.tsx") as Promise<
+        typeof import("../src/components/brand/logo.js")
+      >,
+      vite.ssrLoadModule("/src/components/icon/spot.tsx") as Promise<
+        typeof import("../src/components/icon/spot.js")
+      >,
+    ]);
+    return { ...brand, ...illustrations };
+  } finally {
+    await vite.close();
+  }
+})();
 const destination = new URL("public/brand/", root);
 await mkdir(destination, { recursive: true });
 const css = await readFile(new URL("src/styles/app.css", root), "utf8");

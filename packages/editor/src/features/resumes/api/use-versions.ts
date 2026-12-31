@@ -37,6 +37,19 @@ export function useVersions(client: ApiClient, resumeId: Uuid) {
   });
 }
 
+export function useRemoveVersion(client: ApiClient, resumeId: Uuid) {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: Uuid) =>
+      await unwrap(await client.v1["resume-versions"][":id"].$delete({ param: { id } })),
+    onSuccess: async (_result, id) => {
+      queries.removeQueries({ queryKey: ["resume-version", id, "document"] });
+      queries.removeQueries({ queryKey: ["resume", resumeId, "diff"] });
+      await queries.invalidateQueries({ queryKey: versionsKey(resumeId) });
+    },
+  });
+}
+
 // Keyed by the pair, because two immutable versions can never differ twice.
 export function useVersionDiff(client: ApiClient, resumeId: Uuid, a: Uuid, b: Uuid) {
   return useQuery({

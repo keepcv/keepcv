@@ -167,6 +167,33 @@ async function star(resumeVersionId: Uuid, label: string): Promise<ResumeSnapsho
 }
 
 describe("resume versions", () => {
+  it("removes only an owned version and protects snapshots and restore sources", async () => {
+    const { resumeId, phrasingId } = await compose("Version removal");
+    const first = (await capture(resumeId)).version;
+    const intruder = await otherOwner();
+    expect((await intruder("DELETE", `/v1/resume-versions/${first.id}`)).status).toBe(404);
+    expect((await send("DELETE", `/v1/resume-versions/${first.id}`)).status).toBe(204);
+    expect((await send("GET", `/v1/resume-versions/${first.id}`)).status).toBe(404);
+    expect((await send("GET", `/v1/phrasings/${phrasingId}`)).status).toBe(200);
+    const next = (await capture(resumeId)).version;
+    await star(next.id, "Keep this Snapshot");
+    const protectedVersion = await send("DELETE", `/v1/resume-versions/${next.id}`);
+    expect(protectedVersion.status).toBe(422);
+    expect(await protectedVersion.json()).toMatchObject({
+      constraint: "resume_snapshot_version_fk",
+    });
+    await amend(`/v1/resumes/${resumeId}`, { name: "Second capture" });
+    const source = (await capture(resumeId)).version;
+    expect(
+      (await send("POST", `/v1/resume-versions/${source.id}/restore`, { id: newUuid() })).status,
+    ).toBe(201);
+    const protectedSource = await send("DELETE", `/v1/resume-versions/${source.id}`);
+    expect(protectedSource.status).toBe(422);
+    expect(await protectedSource.json()).toMatchObject({
+      constraint: "resume_version_restored_from_fk",
+    });
+  });
+
   it("records the exported preview, refuses stale previews and leaves drafts uncommitted", async () => {
     const { resumeId, phrasingId } = await compose("Export audit");
     const draft = { body: { body: [{ t: "text", v: "Unfinished wording" }] } };
