@@ -24,10 +24,20 @@ import {
 } from "./serve.js";
 import { setup } from "./setup.js";
 import { readStatus, statusReport } from "./status.js";
+import { upgradeStore } from "./store.js";
 
 const SHORTEST_PASSWORD = 8;
 
-const COMMANDS = ["setup", "serve", "status", "set-password", "render", "backup", "restore"];
+const COMMANDS = [
+  "setup",
+  "serve",
+  "status",
+  "set-password",
+  "render",
+  "backup",
+  "restore",
+  "upgrade-store",
+];
 
 const USAGE = `
   keepcv setup [--data-dir <path>]  configure server, sign-in and optional AI chat
@@ -67,6 +77,10 @@ const USAGE = `
   keepcv restore --from <p>   load a backup into a store nothing has written to
 
     --from <path>             the file to read
+    --data-dir <path>         default ${DEFAULT_DATA_DIR}
+
+  keepcv upgrade-store        adopt the database baseline after making a backup
+
     --data-dir <path>         default ${DEFAULT_DATA_DIR}
 
   keepcv --version            what is installed here
@@ -354,6 +368,11 @@ async function perform(command: string, args: Args): Promise<number> {
   if (command === "render") return await render(dataDir, values, positionals[1]);
   if (command === "backup") return await backup(dataDir, values.out);
   if (command === "restore") return await restore(dataDir, values.from);
+  if (command === "upgrade-store") {
+    await upgradeStore(dataDir);
+    process.stdout.write("Database baseline verified.\n");
+    return 0;
+  }
   if (command === "set-password") return await setPassword(dataDir);
   if (command === "setup") return await setup(dataDir);
 

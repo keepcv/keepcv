@@ -1,5 +1,5 @@
 import type { Repositories } from "@keepcv/core";
-import { type LocalStore, openLocalStore, runAsOwner } from "@keepcv/db";
+import { type LocalStore, MigrationHistoryError, openLocalStore, runAsOwner } from "@keepcv/db";
 import type { Uuid } from "@keepcv/schema";
 import { privateDirectory } from "./private-file.js";
 
@@ -13,6 +13,15 @@ export class StoreUnavailableError extends Error {
   }
 }
 
+export async function upgradeStore(dataDir: string): Promise<void> {
+  const store = openLocalStore({ dataDir });
+  try {
+    await store.migrate({ adoptLegacy: true });
+  } finally {
+    await store.close();
+  }
+}
+
 export async function openStore(dataDir: string): Promise<{ store: LocalStore; ownerId: Uuid }> {
   let store: LocalStore | undefined;
   try {
@@ -23,6 +32,12 @@ export async function openStore(dataDir: string): Promise<{ store: LocalStore; o
   } catch (cause) {
     // Half-opened is still open: PGlite holds the directory until it is closed.
     await store?.close().catch(() => undefined);
+    if (cause instanceof MigrationHistoryError) {
+      throw new Error(
+        "This store needs a database upgrade. Back up with your previous KeepCV version, then run keepcv upgrade-store or restore into a new data directory. See the KeepCV upgrade guide.",
+        { cause },
+      );
+    }
     throw new StoreUnavailableError(dataDir, cause);
   }
 }
