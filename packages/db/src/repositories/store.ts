@@ -7,7 +7,7 @@ import {
   tagSlug,
 } from "@keepcv/core";
 import type { Archive, CareerRecord, Store, Timestamp, Uuid } from "@keepcv/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "../database.js";
 import { currentOwnerId } from "../owner-scope.js";
 import {
@@ -198,7 +198,7 @@ export function createStoreRepository(
       ...current,
       agentHistory: await repositories.agent.history(),
       agentAttachments: await repositories.agent.attachments(),
-      resumeVersions: await repositories.versions.list(),
+      resumeVersions: await repositories.versions.list({ deleted: "include" }),
       resumeSnapshots: await repositories.versions.listSnapshots(everything),
     };
   }
@@ -349,6 +349,12 @@ export function createStoreRepository(
           manifest: row.manifest,
           manifestHash: manifestHashOf(row.manifest),
           createdAt: new Date(row.createdAt),
+          deletedAt: row.deletion === undefined ? null : new Date(row.deletion.deletedAt),
+          purgeAfter:
+            row.deletion?.purgeAfter == null
+              ? null
+              : sql`CASE WHEN ${row.deletion.purgeAfter}::timestamptz > now()
+                THEN ${row.deletion.purgeAfter}::timestamptz END`,
         })),
       );
       await insertAll(

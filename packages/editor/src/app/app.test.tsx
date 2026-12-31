@@ -1183,6 +1183,26 @@ describe("a resume's history", () => {
     return { store, server: storeServer(store), resumeId: resume.id };
   }
 
+  it("moves a Version to Recently deleted and restores it to the timeline", async () => {
+    const { server, resumeId } = aVersionedResume();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    mount(server.answer, `/resumes/${resumeId}?view=history`);
+    await screen.findByRole("button", { name: "Save a version" });
+    press("Save a version");
+    const timeline = await screen.findByRole("list", { name: "Versions of this resume" });
+    fireEvent.click(await within(timeline).findByRole("button", { name: "Delete version" }));
+    expect(await screen.findByText("Recently deleted")).toBeInTheDocument();
+    expect(screen.getByText(/Recover by/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Versions of this resume" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Restore to timeline" }));
+    expect(
+      await screen.findByRole("list", { name: "Versions of this resume" }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText("Recently deleted")).not.toBeInTheDocument();
+    });
+  });
+
   it("saves a version, and saving again with nothing changed keeps one", async () => {
     const { server, resumeId } = aVersionedResume();
     mount(server.answer, `/resumes/${resumeId}`);

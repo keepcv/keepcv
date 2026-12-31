@@ -1,7 +1,9 @@
 # Recoverable deletion proposal
 
-Today the editor uses Archive for mutable career resources and supports Restore.
-Saved Versions have a separate removal action because they are immutable and
+The current implementation covers saved Versions and local maintenance. The
+sections below also describe the dependency review for other career resources.
+The editor uses Archive for mutable career resources and supports Restore.
+Saved Versions have a separate deletion action because their contents are immutable and
 may be referenced by Snapshots or later Versions. Changing the archive timestamp
 into a purge deadline would make existing content eligible without a new user
 action. Some archives also hold placements or vocabulary that the editor can

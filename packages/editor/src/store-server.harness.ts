@@ -352,6 +352,7 @@ const PROFILE_TAG = /^\/v1\/role-profiles\/([^/]+)\/tags\/([^/]+)$/;
 const APPLY_PROFILE = /^\/v1\/role-profiles\/([^/]+)\/apply$/;
 const REVISIONS = /^\/v1\/phrasings\/([^/]+)\/revisions$/;
 const RESTORE = /^\/v1\/resume-versions\/([^/]+)\/restore$/;
+const VERSION = /^\/v1\/resume-versions\/([^/]+)(?:\/(recover|trash))?$/;
 const DERIVE = /^\/v1\/resumes\/([^/]+)\/derive$/;
 const VERSION_DOCUMENT = /^\/v1\/resume-versions\/([^/]+)\/document$/;
 const CONTACT = /^\/v1\/resumes\/([^/]+)\/contact-channels\/([^/]+)$/;
@@ -453,8 +454,13 @@ function read(store: Store, archive: Archive, url: URL): Response {
 
   if (url.pathname === "/v1/resume-versions") {
     const resumeId = url.searchParams.get("resumeId");
+    const deleted = url.searchParams.get("deleted") === "only";
     return jsonOf({
-      items: versions.filter((row) => resumeId === null || row.resumeId === resumeId),
+      items: versions.filter(
+        (row) =>
+          (resumeId === null || row.resumeId === resumeId) &&
+          (row.deletion !== undefined) === deleted,
+      ),
     });
   }
 
@@ -484,6 +490,24 @@ function read(store: Store, archive: Archive, url: URL): Response {
 // The composition rewrite a restore performs is the store's, and it is tested
 // there; what the app answers for is the request and the re-read that follows.
 function onVersion(versions: ResumeVersion[], store: Store, call: Call, at: string): Response {
+  const target = VERSION.exec(call.path);
+  if (target) {
+    const row = versions.find((version) => version.id === target[1]);
+    if (!row) return jsonOf({ status: 404 }, 404);
+    if (call.method === "POST" && target[2] === "trash") {
+      row.deletion ??= {
+        deletedAt: at as ResumeVersion["createdAt"],
+        purgeAfter: new Date(
+          Date.parse(at) + 30 * 24 * 60 * 60 * 1000,
+        ).toISOString() as ResumeVersion["createdAt"],
+      };
+      return new Response(null, { status: 204 });
+    }
+    if (call.method === "POST" && target[2] === "recover") {
+      delete row.deletion;
+      return jsonOf(row);
+    }
+  }
   const restoring = RESTORE.exec(call.path);
   if (restoring === null) {
     const input = call.body as CaptureInput;

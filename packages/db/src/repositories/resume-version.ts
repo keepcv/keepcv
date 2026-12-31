@@ -16,7 +16,20 @@ import type {
   VersionRef,
 } from "@keepcv/schema";
 import { resumeSnapshotSchema, resumeVersionSchema, versionRefSchema } from "@keepcv/schema";
-import { and, asc, desc, eq } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../database.js";
 import { currentOwnerId } from "../owner-scope.js";
 import { resume, resumeContentRef, resumeSnapshot, resumeVersion } from "../schema/index.js";
@@ -54,6 +67,14 @@ function toVersion(row: VersionRow): ResumeVersion {
     restoredFromVersionId: row.restoredFromVersionId,
     manifest: row.manifest,
     manifestHash: row.manifestHash,
+    ...(row.deletedAt === null
+      ? {}
+      : {
+          deletion: {
+            deletedAt: toTimestamp(row.deletedAt),
+            purgeAfter: row.purgeAfter === null ? null : toTimestamp(row.purgeAfter),
+          },
+        }),
   });
 }
 
@@ -68,21 +89,28 @@ function toSnapshot(row: SnapshotRow): ResumeSnapshot {
 }
 
 export function createResumeVersionRepository(db: Database): ResumeVersionRepository {
-  async function requireVersion(id: Uuid): Promise<VersionRow> {
-    const [row] = await db
+  async function requireVersion(id: Uuid, lock = false): Promise<VersionRow> {
+    const query = db
       .select()
       .from(resumeVersion)
-      .where(and(ownedVersion(), eq(resumeVersion.id, id)))
+      .where(and(ownedVersion(), eq(resumeVersion.id, id), isNull(resumeVersion.deletedAt)))
       .limit(1);
+    const [row] = await (lock ? query.for("update") : query);
     if (row === undefined) throw new NotFoundError("resume version", id);
     return row;
   }
 
-  async function latest(resumeId: Uuid): Promise<VersionRow | undefined> {
+  async function latest(resumeId: Uuid, includeDeleted: boolean): Promise<VersionRow | undefined> {
     const [row] = await db
       .select()
       .from(resumeVersion)
-      .where(and(ownedVersion(), eq(resumeVersion.resumeId, resumeId)))
+      .where(
+        and(
+          ownedVersion(),
+          eq(resumeVersion.resumeId, resumeId),
+          includeDeleted ? undefined : isNull(resumeVersion.deletedAt),
+        ),
+      )
       .orderBy(desc(resumeVersion.seq))
       .limit(1);
     return row;
@@ -96,6 +124,11 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
         .where(
           and(
             ownedVersion(),
+            options?.deleted === "include"
+              ? undefined
+              : options?.deleted === "only"
+                ? isNotNull(resumeVersion.deletedAt)
+                : isNull(resumeVersion.deletedAt),
             options?.resumeId === undefined
               ? undefined
               : eq(resumeVersion.resumeId, options.resumeId),
@@ -110,17 +143,89 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
     },
 
     async remove(id) {
-      const [removed] = await db
-        .delete(resumeVersion)
+      const [version] = await db
+        .select({ deletedAt: resumeVersion.deletedAt })
+        .from(resumeVersion)
         .where(and(ownedVersion(), eq(resumeVersion.id, id)))
+        .for("update");
+      if (version === undefined) throw new NotFoundError("resume version", id);
+      if (version.deletedAt !== null) return;
+      const deletedAt = sql`date_trunc('milliseconds', statement_timestamp())`;
+      await db
+        .update(resumeVersion)
+        .set({ deletedAt, purgeAfter: sql`${deletedAt} + interval '720 hours'` })
+        .where(and(ownedVersion(), eq(resumeVersion.id, id)));
+    },
+
+    async recover(id) {
+      const [row] = await db
+        .update(resumeVersion)
+        .set({ deletedAt: null, purgeAfter: null })
+        .where(
+          and(
+            ownedVersion(),
+            eq(resumeVersion.id, id),
+            isNotNull(resumeVersion.deletedAt),
+            or(
+              isNull(resumeVersion.purgeAfter),
+              sql`${resumeVersion.purgeAfter} > statement_timestamp()`,
+            ),
+          ),
+        )
+        .returning();
+      return toVersion(row ?? (await requireVersion(id)));
+    },
+
+    async purgeExpired() {
+      const restored = alias(resumeVersion, "restored_version");
+      const due = db
+        .select({ id: resumeVersion.id })
+        .from(resumeVersion)
+        .where(
+          and(
+            ownedVersion(),
+            lte(resumeVersion.purgeAfter, sql`statement_timestamp()`),
+            notExists(
+              db
+                .select({ id: resumeSnapshot.id })
+                .from(resumeSnapshot)
+                .where(
+                  and(
+                    eq(resumeSnapshot.ownerId, resumeVersion.ownerId),
+                    eq(resumeSnapshot.resumeVersionId, resumeVersion.id),
+                  ),
+                ),
+            ),
+            notExists(
+              db
+                .select({ id: restored.id })
+                .from(restored)
+                .where(
+                  and(
+                    eq(restored.ownerId, resumeVersion.ownerId),
+                    eq(restored.restoredFromVersionId, resumeVersion.id),
+                  ),
+                ),
+            ),
+          ),
+        )
+        .orderBy(asc(resumeVersion.purgeAfter), asc(resumeVersion.id))
+        .limit(25)
+        .for("update", { skipLocked: true });
+      const removed = await db
+        .delete(resumeVersion)
+        .where(and(ownedVersion(), inArray(resumeVersion.id, due)))
         .returning({ id: resumeVersion.id });
-      if (removed === undefined) throw new NotFoundError("resume version", id);
+      return removed.length;
     },
 
     async append(input): Promise<AppendedVersion> {
       await requireOwned<ResumeRow>(db, resume, "resume", input.resumeId);
+      if (input.restoredFromVersionId !== null)
+        await requireVersion(input.restoredFromVersionId, true);
       const manifestHash = manifestHashOf(input.manifest);
-      const current = await latest(input.resumeId);
+      const last = await latest(input.resumeId, true);
+      const current = last?.deletedAt === null ? last : await latest(input.resumeId, false);
       // A restore is an event rather than a state, so it appends even when it
       // lands on the manifest already current.
       if (current?.manifestHash === manifestHash && input.restoredFromVersionId === null) {
@@ -133,7 +238,7 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
           id: input.id,
           ownerId: currentOwnerId(),
           resumeId: input.resumeId,
-          seq: (current?.seq ?? 0) + 1,
+          seq: (last?.seq ?? 0) + 1,
           trigger: input.trigger,
           restoredFromVersionId: input.restoredFromVersionId,
           manifest: input.manifest,
@@ -182,7 +287,7 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
     },
 
     async star(input) {
-      await requireVersion(input.resumeVersionId);
+      await requireVersion(input.resumeVersionId, true);
       return toSnapshot(await insertOwned(db, resumeSnapshot, "resume snapshot", input));
     },
 
@@ -250,6 +355,7 @@ export function createResumeVersionRepository(db: Database): ResumeVersionReposi
             eq(resumeContentRef.ownerId, currentOwnerId()),
             eq(resumeContentRef.refKind, refKind),
             eq(resumeContentRef.refId, refId),
+            isNull(resumeVersion.deletedAt),
           ),
         )
         .orderBy(asc(resumeVersion.resumeId), asc(resumeVersion.seq));

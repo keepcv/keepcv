@@ -468,7 +468,12 @@ export interface AppendedVersion {
 // append, and `usage` reads the index the manifests are projected into.
 export interface ResumeVersionRepository {
   remove(id: Uuid): Promise<void>;
-  list(options?: { resumeId?: Uuid | undefined }): Promise<ResumeVersion[]>;
+  recover(id: Uuid): Promise<ResumeVersion>;
+  purgeExpired(): Promise<number>;
+  list(options?: {
+    resumeId?: Uuid | undefined;
+    deleted?: "only" | "include" | undefined;
+  }): Promise<ResumeVersion[]>;
   get(id: Uuid): Promise<ResumeVersion>;
   append(input: ResumeVersionInput): Promise<AppendedVersion>;
 

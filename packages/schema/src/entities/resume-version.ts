@@ -99,7 +99,7 @@ export const VERSION_TRIGGERS = ["export", "manual_save", "restore"] as const;
 
 export const versionTriggerSchema = z.enum(VERSION_TRIGGERS);
 
-// Immutable, so no `updatedAt` and no `archivedAt`.
+// Authored fields are immutable. Deletion metadata is present only in trash.
 export const resumeVersionSchema = z
   .object({
     id: uuidSchema,
@@ -110,6 +110,9 @@ export const resumeVersionSchema = z
     restoredFromVersionId: uuidSchema.nullable(),
     manifest: resumeManifestSchema,
     manifestHash: contentHashSchema,
+    deletion: z
+      .object({ deletedAt: timestampSchema, purgeAfter: timestampSchema.nullable() })
+      .optional(),
   })
   .meta({ id: "ResumeVersion", title: "Resume version" });
 
@@ -119,6 +122,7 @@ export const resumeVersionInputSchema = resumeVersionSchema.omit({
   createdAt: true,
   seq: true,
   manifestHash: true,
+  deletion: true,
 });
 
 export const resumeSnapshotSchema = z

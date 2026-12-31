@@ -167,13 +167,27 @@ async function star(resumeVersionId: Uuid, label: string): Promise<ResumeSnapsho
 }
 
 describe("resume versions", () => {
-  it("removes only an owned version and protects snapshots and restore sources", async () => {
+  it("recovers only owned deleted Versions and protects Snapshots and restore sources", async () => {
     const { resumeId, phrasingId } = await compose("Version removal");
     const first = (await capture(resumeId)).version;
     const intruder = await otherOwner();
     expect((await intruder("DELETE", `/v1/resume-versions/${first.id}`)).status).toBe(404);
-    expect((await send("DELETE", `/v1/resume-versions/${first.id}`)).status).toBe(204);
+    expect((await send("POST", `/v1/resume-versions/${first.id}/trash`)).status).toBe(204);
     expect((await send("GET", `/v1/resume-versions/${first.id}`)).status).toBe(404);
+    const deleted = await items(
+      await send("GET", `/v1/resume-versions?resumeId=${resumeId}&deleted=only`),
+      resumeVersionSchema,
+    );
+    expect(deleted).toEqual([expect.objectContaining({ id: first.id })]);
+    const window = deleted[0]?.deletion;
+    expect(Date.parse(window?.purgeAfter ?? "") - Date.parse(window?.deletedAt ?? "")).toBe(
+      30 * 24 * 60 * 60 * 1000,
+    );
+    const recover = `/v1/resume-versions/${first.id}/recover`;
+    expect((await intruder("POST", recover)).status).toBe(404);
+    expect((await send("POST", recover)).status).toBe(200);
+    expect((await send("GET", `/v1/resume-versions/${first.id}`)).status).toBe(200);
+    expect((await send("DELETE", `/v1/resume-versions/${first.id}`)).status).toBe(204);
     expect((await send("GET", `/v1/phrasings/${phrasingId}`)).status).toBe(200);
     const next = (await capture(resumeId)).version;
     await star(next.id, "Keep this Snapshot");

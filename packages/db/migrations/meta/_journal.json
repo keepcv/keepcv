@@ -127,6 +127,13 @@
       "when": 1798452968853,
       "tag": "0017_protect_snapshot_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798647022444,
+      "tag": "0018_resume_version_trash",
+      "breakpoints": true
     }
   ]
 }
