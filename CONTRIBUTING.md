@@ -33,7 +33,7 @@ Every feature issue answers two questions:
 
 ## Getting set up
 
-Requires Node 24+ and pnpm via corepack.
+Use the Node version in `.node-version` for development. Install Corepack first with `npm install --global corepack@0.37.0`, then run `corepack enable`. The published CLI supports Node 24 and newer.
 
 ```sh
 corepack enable
