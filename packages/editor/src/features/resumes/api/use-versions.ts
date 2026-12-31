@@ -25,6 +25,35 @@ function versionsKey(resumeId: Uuid) {
   return ["resume", resumeId, "versions"] as const;
 }
 
+function deletedVersionsKey(resumeId: Uuid) {
+  return [...versionsKey(resumeId), "deleted"] as const;
+}
+
+export function useDeletedVersions(client: ApiClient, resumeId: Uuid) {
+  return useQuery({
+    queryKey: deletedVersionsKey(resumeId),
+    queryFn: async () =>
+      versionList
+        .parse(
+          await unwrap(
+            await client.v1["resume-versions"].$get({ query: { resumeId, deleted: "only" } }),
+          ),
+        )
+        .items.filter((version) => version.deletion !== undefined),
+  });
+}
+
+export function useRecoverVersion(client: ApiClient, resumeId: Uuid) {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: Uuid) =>
+      await unwrap(await client.v1["resume-versions"][":id"].recover.$post({ param: { id } })),
+    onSuccess: async () => {
+      await queries.invalidateQueries({ queryKey: versionsKey(resumeId) });
+    },
+  });
+}
+
 // Not in the boot payload: a manifest is history, and history grows without
 // bound.
 export function useVersions(client: ApiClient, resumeId: Uuid) {
@@ -41,7 +70,7 @@ export function useRemoveVersion(client: ApiClient, resumeId: Uuid) {
   const queries = useQueryClient();
   return useMutation({
     mutationFn: async (id: Uuid) =>
-      await unwrap(await client.v1["resume-versions"][":id"].$delete({ param: { id } })),
+      await unwrap(await client.v1["resume-versions"][":id"].trash.$post({ param: { id } })),
     onSuccess: async (_result, id) => {
       queries.removeQueries({ queryKey: ["resume-version", id, "document"] });
       queries.removeQueries({ queryKey: ["resume", resumeId, "diff"] });

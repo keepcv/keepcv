@@ -1200,18 +1200,20 @@ resume_content_ref (              -- DERIVED index; rebuildable from manifests
 create index on resume_content_ref (owner_id, ref_kind, ref_id);
 ```
 
-**A version's contents are immutable, like a phrasing revision**, and held that way by the
-same mechanism: a hand-written trigger at the end of the migration refuses any
-update. With the rule living only in the repository, one stray `set` would
+**A version's contents are immutable, like a phrasing revision.** A database
+trigger permits changes to deletion metadata only. With the rule living only
+in the repository, one stray `set` would
 rewrite what a version claims was sent.
 
-Explicit removal deletes one saved version and its derived usage entries.
-Snapshot and restore references protect the version, including from races with
-a new reference. No authored record, working composition, wording revision,
-snapshot or other saved version changes. Version numbers address the current
-timeline and the version ID identifies the capture.
+Explicit deletion timestamps one saved Version and schedules purge 720 hours
+later. A deleted Version remains in native backups until the worker purges it
+and its derived usage entries. Snapshot and restore references protect the
+Version, including from races with a new reference. Recovery clears the
+deletion timestamp and retains the original ID, manifest and sequence.
+An overdue Version imported from a backup has a deletion timestamp without a
+purge deadline until the owner restores it.
 
-**No `current_version_id` on `resume`.** The current version is `max(seq)`, and
+**No `current_version_id` on `resume`.** The current version is `max(seq)` among active Versions, and
 "is there anything unsaved" is a comparison of the working manifest's hash with
 that version's - so a column would be a second copy of a fact the timeline
 already holds, kept in step by hand.

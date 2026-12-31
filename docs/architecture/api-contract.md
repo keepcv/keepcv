@@ -179,11 +179,13 @@ DELETE /v1/resumes/:id/contact-channels/:channelId  revert to the channel's defa
 GET    /v1/resumes/:id/document        ?locale=  compiled ResumeDocument
 POST   /v1/resumes/:id/derive          { id, name } - a new resume from this one
 
-GET    /v1/resume-versions             ?resumeId=
+GET    /v1/resume-versions             ?resumeId=&deleted=only
 POST   /v1/resume-versions             { id, resumeId, trigger, expectedDocumentHash?, locale? } - the store captures the manifest
 GET    /v1/resume-versions/diff        ?a=&b=  only what differs, wordings resolved
 GET    /v1/resume-versions/:id         the version and the manifest it pinned
-DELETE /v1/resume-versions/:id         remove one unreferenced saved version
+DELETE /v1/resume-versions/:id         move one unreferenced Version to Recently deleted
+POST   /v1/resume-versions/:id/trash   same action, with server support required
+POST   /v1/resume-versions/:id/recover recover a deleted Version in the timeline
 GET    /v1/resume-versions/:id/document          what it said, in the words it pinned
 POST   /v1/resume-versions/:id/restore { id } - the version this appends
 CRUD   /v1/resume-snapshots            ?resumeId=&archived=
@@ -337,11 +339,16 @@ said anything", and neither is a state the store can be in.
 
 ### The resume timeline
 
-- **A version has no `PATCH` and no archive**, because it is immutable. It is
-  keyed by its own id and narrowed by `?resumeId=`, for the reason links and
+- **A Version has no `PATCH` and no archive.** Its authored fields are immutable.
+  A Version is keyed by its own id and narrowed by `?resumeId=`, for the reason links and
   fields are. A snapshot is an ordinary owned row - a label on a version - so it
   is the usual six routes, and starring, relabelling and unstarring are its
   create, patch and archive rather than three verbs of their own.
+- **Deleting a Version starts a 30-day recovery window.** The normal history,
+  document and compare routes omit deleted Versions. Native exports retain
+  them. `?deleted=only` lists deleted Versions and `POST .../recover` restores the
+  original capture without changing the working resume. Imports hold an
+  already-overdue Version for review.
 - **The manifest is captured by the store, not sent by the client.** A version
   records what the resume said, which the client is in no position to assert; the
   body carries the id, the resume and the trigger only. `POST` answers `201` with

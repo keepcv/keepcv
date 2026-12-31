@@ -11,6 +11,7 @@ import {
 import { type AuthMode, createApi } from "@keepcv/api";
 import { runAsOwner } from "@keepcv/db";
 import { type AuthSetting, launcherAuth } from "./auth.js";
+import { startMaintenance } from "./maintenance.js";
 import { mirrorPath, writeMirror } from "./mirror.js";
 import { acceptsRequest, CONTENT_SECURITY_POLICY, publicOrigin } from "./request-policy.js";
 import { openStore } from "./store.js";
@@ -166,18 +167,26 @@ export async function startServer(options: {
     await writeMirror(path, archive);
   };
 
-  // A mirror that failed to write must not take the launcher down with it: the
-  // store is still there, and the banner says where the copy would have gone.
-  const quietly = async (): Promise<void> => {
-    await mirror().catch(() => undefined);
+  const mirrorSafely = async () => {
+    await mirror().catch(() => {
+      process.stderr.write("Could not update the automatic backup mirror.\n");
+    });
   };
+  const purge = async () => {
+    await runAsOwner(ownerId, () => store.unitOfWork.run((r) => r.versions.purgeExpired())).catch(
+      () => {
+        process.stderr.write("Could not clean up expired deleted Versions.\n");
+      },
+    );
+  };
+  await purge();
+  await mirrorSafely();
+  const stopMaintenance = startMaintenance([
+    { everyMs: options.mirrorEveryMs ?? MIRROR_EVERY_MS, run: mirrorSafely },
+    { everyMs: 60_000, run: purge },
+  ]);
 
-  await quietly();
-  const ticking = setInterval(() => {
-    void quietly();
-  }, options.mirrorEveryMs ?? MIRROR_EVERY_MS);
-  ticking.unref();
-
+  let stopping: Promise<void> | undefined;
   return {
     port,
     host,
@@ -185,16 +194,16 @@ export async function startServer(options: {
     origin,
     token: auth.token,
     mirror: path,
-    stop: async () => {
-      clearInterval(ticking);
-      agent?.close();
-      await new Promise<void>((resolve) => {
-        server.close(() => {
-          resolve();
-        });
-      });
-      await quietly();
-      await store.close();
+    stop() {
+      stopping ??= (async () => {
+        const drained = stopMaintenance();
+        agent?.close();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        await drained;
+        await mirrorSafely();
+        await store.close();
+      })();
+      return stopping;
     },
   };
 }

@@ -44,7 +44,9 @@ const listVersions = createRoute({
   path: versionsPath,
   tags: ["resume versions"],
   summary: "List resume versions, oldest first",
-  request: { query: z.object({ resumeId: uuidSchema.optional() }) },
+  request: {
+    query: z.object({ resumeId: uuidSchema.optional(), deleted: z.literal("only").optional() }),
+  },
   responses: {
     ...sessionRequired,
     200: jsonResponse(
@@ -133,15 +135,35 @@ const removeVersion = createRoute({
   method: "delete",
   path: `${versionsPath}/{id}`,
   tags: ["resume versions"],
-  summary: "Remove a saved version",
+  summary: "Move a saved version to Recently deleted",
   description:
-    "Only the selected version is removed. Snapshots and restore history protect the versions they reference.",
+    "The version can be recovered for 30 days. Snapshots and restore history protect the versions they reference.",
   request: { params: idParam },
   responses: {
     ...sessionRequired,
-    204: { description: "the saved version was removed" },
+    204: { description: "the saved version was moved to Recently deleted" },
     404: noVersion,
     422: problemResponse("this version is still referenced"),
+  },
+});
+
+const trashVersion = createRoute({
+  ...removeVersion,
+  method: "post",
+  path: `${versionsPath}/{id}/trash`,
+});
+
+const recoverVersion = createRoute({
+  method: "post",
+  path: `${versionsPath}/{id}/recover`,
+  tags: ["resume versions"],
+  summary: "Return a deleted version to the timeline",
+  request: { params: idParam },
+  responses: {
+    ...sessionRequired,
+    200: jsonResponse(resumeVersionSchema, "the recovered version"),
+    404: problemResponse("the version is unavailable or its recovery window has ended"),
+    422: problemResponse("recovering the version would exceed a resource limit"),
   },
 });
 
@@ -227,11 +249,40 @@ export function versionRoutes(unitOfWork: UnitOfWork) {
   const readSnapshot = async (c: Context, id: Uuid) =>
     await forRequest(unitOfWork, c).run(async (r) => await r.versions.getSnapshot(id));
 
+  async function trash(c: Context, id: Uuid) {
+    try {
+      await forRequest(unitOfWork, c).run(async (r) => await r.versions.remove(id));
+    } catch (error) {
+      if (error instanceof ConstraintViolationError && error.kind === "foreignKey") {
+        const detail =
+          error.constraint === "resume_snapshot_version_fk"
+            ? "A Snapshot still uses this version."
+            : error.constraint === "resume_version_restored_from_fk"
+              ? "A later restore references this version."
+              : "Another saved item still uses this version.";
+        return c.json(
+          {
+            type: "about:blank",
+            title: "Version still in use",
+            detail,
+            status: 422,
+            instance: c.req.path,
+            constraint: error.constraint,
+          },
+          422,
+          { "content-type": "application/problem+json" },
+        );
+      }
+      throw error;
+    }
+    return c.body(null, 204);
+  }
+
   return router()
     .openapi(listVersions, async (c) => {
-      const { resumeId } = c.req.valid("query");
+      const { resumeId, deleted } = c.req.valid("query");
       const items = await forRequest(unitOfWork, c).run(
-        async (r) => await r.versions.list({ resumeId }),
+        async (r) => await r.versions.list({ resumeId, deleted }),
       );
       return c.json({ items }, 200);
     })
@@ -270,34 +321,14 @@ export function versionRoutes(unitOfWork: UnitOfWork) {
         200,
       );
     })
-    .openapi(removeVersion, async (c) => {
+    .openapi(removeVersion, async (c) => await trash(c, c.req.valid("param").id))
+    .openapi(trashVersion, async (c) => await trash(c, c.req.valid("param").id))
+    .openapi(recoverVersion, async (c) => {
       const { id } = c.req.valid("param");
-      try {
-        await forRequest(unitOfWork, c).run(async (r) => await r.versions.remove(id));
-      } catch (error) {
-        if (error instanceof ConstraintViolationError && error.kind === "foreignKey") {
-          const detail =
-            error.constraint === "resume_snapshot_version_fk"
-              ? "A Snapshot still uses this version."
-              : error.constraint === "resume_version_restored_from_fk"
-                ? "A later restore references this version."
-                : "Another saved item still uses this version.";
-          return c.json(
-            {
-              type: "about:blank",
-              title: "Version still in use",
-              detail,
-              status: 422,
-              instance: c.req.path,
-              constraint: error.constraint,
-            },
-            422,
-            { "content-type": "application/problem+json" },
-          );
-        }
-        throw error;
-      }
-      return c.body(null, 204);
+      const version = await forRequest(unitOfWork, c).run(
+        async (r) => await r.versions.recover(id),
+      );
+      return c.json(version, 200);
     })
     .openapi(readVersionDocument, async (c) => {
       const { id } = c.req.valid("param");

@@ -21,8 +21,7 @@ const TRIGGERS = ["export", "manual_save", "restore"];
 
 const REF_KINDS = ["record", "point", "phrasing_revision", "contact_channel"];
 
-// IMMUTABLE: no `updated_at`, no `archived_at`, and a hand-written trigger in
-// the migration rejects any update.
+// The migration protects immutable history fields separately from trash state.
 export const resumeVersion = pgTable(
   "resume_version",
   {
@@ -37,12 +36,24 @@ export const resumeVersion = pgTable(
     manifest: jsonb("manifest").notNull(),
     manifestHash: char("manifest_hash", { length: 64 }).notNull(),
     createdAt: instant("created_at").notNull().defaultNow(),
+    deletedAt: instant("deleted_at"),
+    purgeAfter: instant("purge_after"),
   },
   (table): PgTableExtraConfigValue[] => [
     primaryKey({ columns: [table.ownerId, table.id] }),
     check("resume_version_trigger_check", sql.raw(`trigger in (${quoted(TRIGGERS)})`)),
     // The timeline reads on this index too: it is already (owner, resume, seq).
     unique("resume_version_seq_unique").on(table.ownerId, table.resumeId, table.seq),
+    index("resume_version_purge_due_idx")
+      .on(table.ownerId, table.purgeAfter, table.id)
+      .where(sql`${table.purgeAfter} IS NOT NULL`),
+    check(
+      "resume_version_deletion_window_check",
+      sql`
+      ${table.purgeAfter} IS NULL OR
+      (${table.deletedAt} IS NOT NULL AND ${table.purgeAfter} = ${table.deletedAt} + interval '720 hours')
+    `,
+    ),
     foreignKey({
       name: "resume_version_resume_fk",
       columns: [table.ownerId, table.resumeId],

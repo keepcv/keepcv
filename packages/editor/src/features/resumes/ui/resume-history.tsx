@@ -23,6 +23,7 @@ import {
   type VersionRow,
   versionRows,
 } from "../model/version-rows.js";
+import { DeletedVersions } from "./deleted-versions.js";
 import { DownloadResume } from "./download.js";
 
 const INDENTS = ["pl-0", "pl-4", "pl-8"];
@@ -263,11 +264,15 @@ export function ResumeHistory({
                   <Button
                     disabled={remove.isPending || row.snapshot !== undefined}
                     onClick={() => {
-                      if (window.confirm(`Remove saved Version #${row.seq} from this timeline?`))
+                      if (
+                        window.confirm(
+                          `Delete Version #${row.seq}? You can restore it from Recently deleted for 30 days.`,
+                        )
+                      )
                         remove.mutate(row.id);
                     }}
                   >
-                    Remove version
+                    Delete version
                   </Button>
                   <Button
                     disabled={restore.isPending || row.seq === newest?.seq}
@@ -284,6 +289,8 @@ export function ResumeHistory({
           {restore.data === undefined ? null : <Omissions omissions={restore.data.omissions} />}
         </PanelBody>
       </Panel>
+
+      <DeletedVersions client={client} resumeId={resumeId} />
 
       {rows.length < 2 || compare === null ? null : (
         <Panel>

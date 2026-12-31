@@ -1,5 +1,5 @@
 import { ConcurrencyConflictError, captureManifest, NotFoundError, newUuid } from "@keepcv/core";
-import type { ResumeManifest, Uuid } from "@keepcv/schema";
+import { type ResumeManifest, timestampSchema, type Uuid } from "@keepcv/schema";
 import { describe, expect, it } from "vitest";
 import {
   compose,
@@ -42,6 +42,55 @@ async function rename(run: Run, resumeId: Uuid, name: string): Promise<void> {
 
 eachDriver(({ run, otherOwner }) => {
   describe("resume versions", () => {
+    it("serializes deletion against a concurrent Snapshot of the same Version", async () => {
+      const { resumeId } = await compose(run);
+      const { version } = await append(run, resumeId, await manifestOf(run, resumeId));
+      const results = await Promise.allSettled([
+        run((r) => r.versions.remove(version.id)),
+        run((r) =>
+          r.versions.star({
+            id: newUuid(),
+            resumeVersionId: version.id,
+            label: "Saved",
+            note: null,
+          }),
+        ),
+      ]);
+      expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+      const archive = await run((r) => r.store.read());
+      expect(archive.resumeSnapshots).toHaveLength(archive.resumeVersions[0]?.deletion ? 0 : 1);
+    });
+
+    it("keeps deleted Versions in native exports and holds overdue imported Versions for review", async () => {
+      const { resumeId } = await compose(run);
+      const { version } = await append(run, resumeId, await manifestOf(run, resumeId));
+      await run((r) => r.versions.remove(version.id));
+      const archive = await run((r) => r.store.read());
+      expect(archive.resumeVersions).toMatchObject([{ id: version.id }]);
+      expect(archive.resumeVersions[0]?.deletion).toBeDefined();
+
+      const activeWindow = await otherOwner();
+      await activeWindow((r) => r.store.load(archive));
+      expect(await activeWindow((r) => r.versions.list({ deleted: "only" }))).toEqual(
+        archive.resumeVersions,
+      );
+
+      const overdue = await otherOwner();
+      const deletedAt = timestampSchema.parse("2000-01-01T00:00:00.000Z");
+      const purgeAfter = timestampSchema.parse("2000-01-31T00:00:00.000Z");
+      await overdue((r) =>
+        r.store.load({
+          ...archive,
+          resumeVersions: [{ ...version, deletion: { deletedAt, purgeAfter } }],
+        }),
+      );
+      expect(await overdue((r) => r.versions.purgeExpired())).toBe(0);
+      expect(await overdue((r) => r.versions.list({ deleted: "only" }))).toEqual([
+        { ...version, deletion: { deletedAt, purgeAfter: null } },
+      ]);
+      expect(await overdue((r) => r.versions.recover(version.id))).toEqual(version);
+    });
+
     it("numbers versions from one, per resume", async () => {
       const first = await compose(run, "For Acme");
       const second = await compose(run, "For Zeta", "a1");
