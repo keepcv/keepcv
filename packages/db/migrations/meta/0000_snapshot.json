@@ -71,12 +71,8 @@
           "name": "agent_attachment_owner_id_owner_id_fk",
           "tableFrom": "agent_attachment",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -84,14 +80,8 @@
           "name": "agent_attachment_owner_id_conversation_id_agent_conversation_owner_id_id_fk",
           "tableFrom": "agent_attachment",
           "tableTo": "agent_conversation",
-          "columnsFrom": [
-            "owner_id",
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "conversation_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -99,10 +89,7 @@
       "compositePrimaryKeys": {
         "agent_attachment_owner_id_id_pk": {
           "name": "agent_attachment_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -165,12 +152,8 @@
           "name": "agent_conversation_owner_id_owner_id_fk",
           "tableFrom": "agent_conversation",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -178,10 +161,7 @@
       "compositePrimaryKeys": {
         "agent_conversation_owner_id_id_pk": {
           "name": "agent_conversation_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -307,12 +287,8 @@
           "name": "contact_channel_owner_id_owner_id_fk",
           "tableFrom": "contact_channel",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -320,10 +296,7 @@
       "compositePrimaryKeys": {
         "contact_channel_owner_id_id_pk": {
           "name": "contact_channel_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -413,12 +386,8 @@
           "name": "custom_section_owner_id_owner_id_fk",
           "tableFrom": "custom_section",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -426,10 +395,7 @@
       "compositePrimaryKeys": {
         "custom_section_owner_id_id_pk": {
           "name": "custom_section_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -492,12 +458,8 @@
           "name": "draft_owner_id_owner_id_fk",
           "tableFrom": "draft",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -505,12 +467,7 @@
       "compositePrimaryKeys": {
         "draft_owner_id_target_kind_target_id_field_pk": {
           "name": "draft_owner_id_target_kind_target_id_field_pk",
-          "columns": [
-            "owner_id",
-            "target_kind",
-            "target_id",
-            "field"
-          ]
+          "columns": ["owner_id", "target_kind", "target_id", "field"]
         }
       },
       "uniqueConstraints": {},
@@ -612,12 +569,8 @@
           "name": "evidence_owner_id_owner_id_fk",
           "tableFrom": "evidence",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -625,14 +578,8 @@
           "name": "evidence_point_fk",
           "tableFrom": "evidence",
           "tableTo": "point",
-          "columnsFrom": [
-            "owner_id",
-            "point_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "point_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -640,10 +587,7 @@
       "compositePrimaryKeys": {
         "evidence_owner_id_id_pk": {
           "name": "evidence_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -775,12 +719,8 @@
           "name": "metric_owner_id_owner_id_fk",
           "tableFrom": "metric",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -788,14 +728,8 @@
           "name": "metric_point_fk",
           "tableFrom": "metric",
           "tableTo": "point",
-          "columnsFrom": [
-            "owner_id",
-            "point_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "point_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -803,10 +737,7 @@
       "compositePrimaryKeys": {
         "metric_owner_id_id_pk": {
           "name": "metric_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -892,12 +823,8 @@
           "name": "organisation_owner_id_owner_id_fk",
           "tableFrom": "organisation",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -905,10 +832,7 @@
       "compositePrimaryKeys": {
         "organisation_owner_id_id_pk": {
           "name": "organisation_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -1095,12 +1019,8 @@
           "name": "phrasing_owner_id_owner_id_fk",
           "tableFrom": "phrasing",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1108,14 +1028,8 @@
           "name": "phrasing_set_fk",
           "tableFrom": "phrasing",
           "tableTo": "phrasing_set",
-          "columnsFrom": [
-            "owner_id",
-            "phrasing_set_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "phrasing_set_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1123,16 +1037,8 @@
           "name": "phrasing_current_revision_fk",
           "tableFrom": "phrasing",
           "tableTo": "phrasing_revision",
-          "columnsFrom": [
-            "owner_id",
-            "current_revision_id",
-            "id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id",
-            "phrasing_id"
-          ],
+          "columnsFrom": ["owner_id", "current_revision_id", "id"],
+          "columnsTo": ["owner_id", "id", "phrasing_id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1140,21 +1046,14 @@
       "compositePrimaryKeys": {
         "phrasing_owner_id_id_pk": {
           "name": "phrasing_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "phrasing_set_member_unique": {
           "name": "phrasing_set_member_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "id",
-            "phrasing_set_id"
-          ]
+          "columns": ["owner_id", "id", "phrasing_set_id"]
         }
       },
       "policies": {},
@@ -1281,12 +1180,8 @@
           "name": "phrasing_revision_owner_id_owner_id_fk",
           "tableFrom": "phrasing_revision",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1294,14 +1189,8 @@
           "name": "phrasing_revision_phrasing_fk",
           "tableFrom": "phrasing_revision",
           "tableTo": "phrasing",
-          "columnsFrom": [
-            "owner_id",
-            "phrasing_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "phrasing_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1309,21 +1198,14 @@
       "compositePrimaryKeys": {
         "phrasing_revision_owner_id_id_pk": {
           "name": "phrasing_revision_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "phrasing_revision_member_unique": {
           "name": "phrasing_revision_member_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "id",
-            "phrasing_id"
-          ]
+          "columns": ["owner_id", "id", "phrasing_id"]
         }
       },
       "policies": {},
@@ -1385,12 +1267,8 @@
           "name": "phrasing_set_owner_id_owner_id_fk",
           "tableFrom": "phrasing_set",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1398,16 +1276,8 @@
           "name": "phrasing_set_canonical_fk",
           "tableFrom": "phrasing_set",
           "tableTo": "phrasing",
-          "columnsFrom": [
-            "owner_id",
-            "canonical_phrasing_id",
-            "id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id",
-            "phrasing_set_id"
-          ],
+          "columnsFrom": ["owner_id", "canonical_phrasing_id", "id"],
+          "columnsTo": ["owner_id", "id", "phrasing_set_id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1415,10 +1285,7 @@
       "compositePrimaryKeys": {
         "phrasing_set_owner_id_id_pk": {
           "name": "phrasing_set_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -1534,12 +1401,8 @@
           "name": "point_owner_id_owner_id_fk",
           "tableFrom": "point",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1547,14 +1410,8 @@
           "name": "point_record_fk",
           "tableFrom": "point",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1562,14 +1419,8 @@
           "name": "point_phrasing_set_fk",
           "tableFrom": "point",
           "tableTo": "phrasing_set",
-          "columnsFrom": [
-            "owner_id",
-            "phrasing_set_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "phrasing_set_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1577,21 +1428,14 @@
       "compositePrimaryKeys": {
         "point_owner_id_id_pk": {
           "name": "point_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "point_sort_key_unique": {
           "name": "point_sort_key_unique",
           "nullsNotDistinct": true,
-          "columns": [
-            "owner_id",
-            "record_id",
-            "sort_key"
-          ]
+          "columns": ["owner_id", "record_id", "sort_key"]
         }
       },
       "policies": {},
@@ -1654,12 +1498,8 @@
           "name": "point_record_link_owner_id_owner_id_fk",
           "tableFrom": "point_record_link",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1667,14 +1507,8 @@
           "name": "point_record_link_point_fk",
           "tableFrom": "point_record_link",
           "tableTo": "point",
-          "columnsFrom": [
-            "owner_id",
-            "point_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "point_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1682,14 +1516,8 @@
           "name": "point_record_link_record_fk",
           "tableFrom": "point_record_link",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1697,11 +1525,7 @@
       "compositePrimaryKeys": {
         "point_record_link_owner_id_point_id_record_id_pk": {
           "name": "point_record_link_owner_id_point_id_record_id_pk",
-          "columns": [
-            "owner_id",
-            "point_id",
-            "record_id"
-          ]
+          "columns": ["owner_id", "point_id", "record_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1760,12 +1584,8 @@
           "name": "point_tag_owner_id_owner_id_fk",
           "tableFrom": "point_tag",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1773,14 +1593,8 @@
           "name": "point_tag_tag_fk",
           "tableFrom": "point_tag",
           "tableTo": "tag",
-          "columnsFrom": [
-            "owner_id",
-            "tag_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "tag_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1788,14 +1602,8 @@
           "name": "point_tag_point_fk",
           "tableFrom": "point_tag",
           "tableTo": "point",
-          "columnsFrom": [
-            "owner_id",
-            "point_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "point_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1803,11 +1611,7 @@
       "compositePrimaryKeys": {
         "point_tag_owner_id_tag_id_point_id_pk": {
           "name": "point_tag_owner_id_tag_id_point_id_pk",
-          "columns": [
-            "owner_id",
-            "tag_id",
-            "point_id"
-          ]
+          "columns": ["owner_id", "tag_id", "point_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1904,12 +1708,8 @@
           "name": "profile_owner_id_owner_id_fk",
           "tableFrom": "profile",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1917,14 +1717,8 @@
           "name": "profile_summary_set_fk",
           "tableFrom": "profile",
           "tableTo": "phrasing_set",
-          "columnsFrom": [
-            "owner_id",
-            "summary_set_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "summary_set_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1932,10 +1726,7 @@
       "compositePrimaryKeys": {
         "profile_owner_id_id_pk": {
           "name": "profile_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -2119,12 +1910,8 @@
           "name": "record_owner_id_owner_id_fk",
           "tableFrom": "record",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2132,14 +1919,8 @@
           "name": "record_organisation_fk",
           "tableFrom": "record",
           "tableTo": "organisation",
-          "columnsFrom": [
-            "owner_id",
-            "organisation_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "organisation_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2147,14 +1928,8 @@
           "name": "record_summary_set_fk",
           "tableFrom": "record",
           "tableTo": "phrasing_set",
-          "columnsFrom": [
-            "owner_id",
-            "summary_set_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "summary_set_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2162,14 +1937,8 @@
           "name": "record_custom_section_fk",
           "tableFrom": "record",
           "tableTo": "custom_section",
-          "columnsFrom": [
-            "owner_id",
-            "custom_section_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "custom_section_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2177,22 +1946,14 @@
       "compositePrimaryKeys": {
         "record_owner_id_id_pk": {
           "name": "record_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "record_sort_key_unique": {
           "name": "record_sort_key_unique",
           "nullsNotDistinct": true,
-          "columns": [
-            "owner_id",
-            "kind",
-            "custom_section_id",
-            "sort_key"
-          ]
+          "columns": ["owner_id", "kind", "custom_section_id", "sort_key"]
         }
       },
       "policies": {},
@@ -2375,12 +2136,8 @@
           "name": "record_field_owner_id_owner_id_fk",
           "tableFrom": "record_field",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2388,14 +2145,8 @@
           "name": "record_field_record_fk",
           "tableFrom": "record_field",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2403,10 +2154,7 @@
       "compositePrimaryKeys": {
         "record_field_owner_id_id_pk": {
           "name": "record_field_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -2520,12 +2268,8 @@
           "name": "record_link_owner_id_owner_id_fk",
           "tableFrom": "record_link",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2533,14 +2277,8 @@
           "name": "record_link_record_fk",
           "tableFrom": "record_link",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2548,10 +2286,7 @@
       "compositePrimaryKeys": {
         "record_link_owner_id_id_pk": {
           "name": "record_link_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -2615,12 +2350,8 @@
           "name": "record_tag_owner_id_owner_id_fk",
           "tableFrom": "record_tag",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2628,14 +2359,8 @@
           "name": "record_tag_tag_fk",
           "tableFrom": "record_tag",
           "tableTo": "tag",
-          "columnsFrom": [
-            "owner_id",
-            "tag_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "tag_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2643,14 +2368,8 @@
           "name": "record_tag_record_fk",
           "tableFrom": "record_tag",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2658,11 +2377,7 @@
       "compositePrimaryKeys": {
         "record_tag_owner_id_tag_id_record_id_pk": {
           "name": "record_tag_owner_id_tag_id_record_id_pk",
-          "columns": [
-            "owner_id",
-            "tag_id",
-            "record_id"
-          ]
+          "columns": ["owner_id", "tag_id", "record_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2768,12 +2483,8 @@
           "name": "resume_owner_id_owner_id_fk",
           "tableFrom": "resume",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2781,10 +2492,7 @@
       "compositePrimaryKeys": {
         "resume_owner_id_id_pk": {
           "name": "resume_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -2827,12 +2535,8 @@
           "name": "resume_contact_channel_owner_id_owner_id_fk",
           "tableFrom": "resume_contact_channel",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2840,14 +2544,8 @@
           "name": "resume_contact_channel_resume_fk",
           "tableFrom": "resume_contact_channel",
           "tableTo": "resume",
-          "columnsFrom": [
-            "owner_id",
-            "resume_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2855,14 +2553,8 @@
           "name": "resume_contact_channel_channel_fk",
           "tableFrom": "resume_contact_channel",
           "tableTo": "contact_channel",
-          "columnsFrom": [
-            "owner_id",
-            "contact_channel_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "contact_channel_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2870,11 +2562,7 @@
       "compositePrimaryKeys": {
         "resume_contact_channel_owner_id_resume_id_contact_channel_id_pk": {
           "name": "resume_contact_channel_owner_id_resume_id_contact_channel_id_pk",
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "contact_channel_id"
-          ]
+          "columns": ["owner_id", "resume_id", "contact_channel_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2945,12 +2633,8 @@
           "name": "resume_content_ref_owner_id_owner_id_fk",
           "tableFrom": "resume_content_ref",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2958,14 +2642,8 @@
           "name": "resume_content_ref_version_fk",
           "tableFrom": "resume_content_ref",
           "tableTo": "resume_version",
-          "columnsFrom": [
-            "owner_id",
-            "resume_version_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_version_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2973,12 +2651,7 @@
       "compositePrimaryKeys": {
         "resume_content_ref_owner_id_resume_version_id_ref_kind_ref_id_pk": {
           "name": "resume_content_ref_owner_id_resume_version_id_ref_kind_ref_id_pk",
-          "columns": [
-            "owner_id",
-            "resume_version_id",
-            "ref_kind",
-            "ref_id"
-          ]
+          "columns": ["owner_id", "resume_version_id", "ref_kind", "ref_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3087,12 +2760,8 @@
           "name": "resume_entry_owner_id_owner_id_fk",
           "tableFrom": "resume_entry",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3100,16 +2769,8 @@
           "name": "resume_entry_section_fk",
           "tableFrom": "resume_entry",
           "tableTo": "resume_section",
-          "columnsFrom": [
-            "owner_id",
-            "resume_id",
-            "resume_section_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "resume_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_id", "resume_section_id"],
+          "columnsTo": ["owner_id", "resume_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3117,14 +2778,8 @@
           "name": "resume_entry_record_fk",
           "tableFrom": "resume_entry",
           "tableTo": "record",
-          "columnsFrom": [
-            "owner_id",
-            "record_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "record_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3132,39 +2787,24 @@
       "compositePrimaryKeys": {
         "resume_entry_owner_id_id_pk": {
           "name": "resume_entry_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "resume_entry_member_unique": {
           "name": "resume_entry_member_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "id"
-          ]
+          "columns": ["owner_id", "resume_id", "id"]
         },
         "resume_entry_record_unique": {
           "name": "resume_entry_record_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_section_id",
-            "record_id"
-          ]
+          "columns": ["owner_id", "resume_section_id", "record_id"]
         },
         "resume_entry_sort_key_unique": {
           "name": "resume_entry_sort_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_section_id",
-            "sort_key"
-          ]
+          "columns": ["owner_id", "resume_section_id", "sort_key"]
         }
       },
       "policies": {},
@@ -3273,12 +2913,8 @@
           "name": "resume_entry_point_owner_id_owner_id_fk",
           "tableFrom": "resume_entry_point",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3286,16 +2922,8 @@
           "name": "resume_entry_point_entry_fk",
           "tableFrom": "resume_entry_point",
           "tableTo": "resume_entry",
-          "columnsFrom": [
-            "owner_id",
-            "resume_id",
-            "resume_entry_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "resume_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_id", "resume_entry_id"],
+          "columnsTo": ["owner_id", "resume_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3303,14 +2931,8 @@
           "name": "resume_entry_point_point_fk",
           "tableFrom": "resume_entry_point",
           "tableTo": "point",
-          "columnsFrom": [
-            "owner_id",
-            "point_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "point_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3318,14 +2940,8 @@
           "name": "resume_entry_point_phrasing_fk",
           "tableFrom": "resume_entry_point",
           "tableTo": "phrasing",
-          "columnsFrom": [
-            "owner_id",
-            "phrasing_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "phrasing_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3333,30 +2949,19 @@
       "compositePrimaryKeys": {
         "resume_entry_point_owner_id_id_pk": {
           "name": "resume_entry_point_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "resume_entry_point_unique": {
           "name": "resume_entry_point_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "point_id"
-          ]
+          "columns": ["owner_id", "resume_id", "point_id"]
         },
         "resume_entry_point_sort_key_unique": {
           "name": "resume_entry_point_sort_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_entry_id",
-            "sort_key"
-          ]
+          "columns": ["owner_id", "resume_entry_id", "sort_key"]
         }
       },
       "policies": {},
@@ -3449,12 +3054,8 @@
           "name": "resume_section_owner_id_owner_id_fk",
           "tableFrom": "resume_section",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3462,14 +3063,8 @@
           "name": "resume_section_resume_fk",
           "tableFrom": "resume_section",
           "tableTo": "resume",
-          "columnsFrom": [
-            "owner_id",
-            "resume_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3477,14 +3072,8 @@
           "name": "resume_section_custom_section_fk",
           "tableFrom": "resume_section",
           "tableTo": "custom_section",
-          "columnsFrom": [
-            "owner_id",
-            "custom_section_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "custom_section_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3492,40 +3081,24 @@
       "compositePrimaryKeys": {
         "resume_section_owner_id_id_pk": {
           "name": "resume_section_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "resume_section_member_unique": {
           "name": "resume_section_member_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "id"
-          ]
+          "columns": ["owner_id", "resume_id", "id"]
         },
         "resume_section_sort_key_unique": {
           "name": "resume_section_sort_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "sort_key"
-          ]
+          "columns": ["owner_id", "resume_id", "sort_key"]
         },
         "resume_section_kind_unique": {
           "name": "resume_section_kind_unique",
           "nullsNotDistinct": true,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "kind",
-            "custom_section_id"
-          ]
+          "columns": ["owner_id", "resume_id", "kind", "custom_section_id"]
         }
       },
       "policies": {},
@@ -3613,12 +3186,8 @@
           "name": "resume_snapshot_owner_id_owner_id_fk",
           "tableFrom": "resume_snapshot",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3626,14 +3195,8 @@
           "name": "resume_snapshot_version_fk",
           "tableFrom": "resume_snapshot",
           "tableTo": "resume_version",
-          "columnsFrom": [
-            "owner_id",
-            "resume_version_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_version_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3641,20 +3204,14 @@
       "compositePrimaryKeys": {
         "resume_snapshot_owner_id_id_pk": {
           "name": "resume_snapshot_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "resume_snapshot_version_unique": {
           "name": "resume_snapshot_version_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_version_id"
-          ]
+          "columns": ["owner_id", "resume_version_id"]
         }
       },
       "policies": {},
@@ -3768,12 +3325,8 @@
           "name": "resume_version_owner_id_owner_id_fk",
           "tableFrom": "resume_version",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3781,14 +3334,8 @@
           "name": "resume_version_resume_fk",
           "tableFrom": "resume_version",
           "tableTo": "resume",
-          "columnsFrom": [
-            "owner_id",
-            "resume_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "resume_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3796,14 +3343,8 @@
           "name": "resume_version_restored_from_fk",
           "tableFrom": "resume_version",
           "tableTo": "resume_version",
-          "columnsFrom": [
-            "owner_id",
-            "restored_from_version_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "restored_from_version_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3811,21 +3352,14 @@
       "compositePrimaryKeys": {
         "resume_version_owner_id_id_pk": {
           "name": "resume_version_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {
         "resume_version_seq_unique": {
           "name": "resume_version_seq_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "owner_id",
-            "resume_id",
-            "seq"
-          ]
+          "columns": ["owner_id", "resume_id", "seq"]
         }
       },
       "policies": {},
@@ -3918,12 +3452,8 @@
           "name": "role_profile_owner_id_owner_id_fk",
           "tableFrom": "role_profile",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3931,10 +3461,7 @@
       "compositePrimaryKeys": {
         "role_profile_owner_id_id_pk": {
           "name": "role_profile_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -3993,12 +3520,8 @@
           "name": "role_profile_tag_owner_id_owner_id_fk",
           "tableFrom": "role_profile_tag",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4006,14 +3529,8 @@
           "name": "role_profile_tag_profile_fk",
           "tableFrom": "role_profile_tag",
           "tableTo": "role_profile",
-          "columnsFrom": [
-            "owner_id",
-            "role_profile_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "role_profile_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4021,14 +3538,8 @@
           "name": "role_profile_tag_tag_fk",
           "tableFrom": "role_profile_tag",
           "tableTo": "tag",
-          "columnsFrom": [
-            "owner_id",
-            "tag_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "tag_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4036,11 +3547,7 @@
       "compositePrimaryKeys": {
         "role_profile_tag_owner_id_role_profile_id_tag_id_pk": {
           "name": "role_profile_tag_owner_id_role_profile_id_tag_id_pk",
-          "columns": [
-            "owner_id",
-            "role_profile_id",
-            "tag_id"
-          ]
+          "columns": ["owner_id", "role_profile_id", "tag_id"]
         }
       },
       "uniqueConstraints": {},
@@ -4169,12 +3676,8 @@
           "name": "saved_filter_owner_id_owner_id_fk",
           "tableFrom": "saved_filter",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4182,14 +3685,8 @@
           "name": "saved_filter_tag_fk",
           "tableFrom": "saved_filter",
           "tableTo": "tag",
-          "columnsFrom": [
-            "owner_id",
-            "tag_id"
-          ],
-          "columnsTo": [
-            "owner_id",
-            "id"
-          ],
+          "columnsFrom": ["owner_id", "tag_id"],
+          "columnsTo": ["owner_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4197,10 +3694,7 @@
       "compositePrimaryKeys": {
         "saved_filter_owner_id_id_pk": {
           "name": "saved_filter_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -4313,12 +3807,8 @@
           "name": "tag_owner_id_owner_id_fk",
           "tableFrom": "tag",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4326,10 +3816,7 @@
       "compositePrimaryKeys": {
         "tag_owner_id_id_pk": {
           "name": "tag_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -4414,12 +3901,8 @@
           "name": "template_owner_id_owner_id_fk",
           "tableFrom": "template",
           "tableTo": "owner",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4427,10 +3910,7 @@
       "compositePrimaryKeys": {
         "template_owner_id_id_pk": {
           "name": "template_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
