@@ -111,16 +111,10 @@ export async function startServer(options: {
       return new Response("Host or Origin refused", { status: 403 });
     }
 
-    const { pathname } = new URL(request.url);
+    const { pathname, protocol } = new URL(request.url);
     if (pathname.startsWith("/v1/")) return await api.fetch(request);
-    const authRequest =
-      origin === undefined
-        ? request
-        : new Request(
-            new URL(new URL(request.url).pathname + new URL(request.url).search, origin),
-            request,
-          );
-    return (await auth.routes(authRequest)) ?? (await web(request));
+    const secureCookies = (origin === undefined ? protocol : new URL(origin).protocol) === "https:";
+    return (await auth.routes(request, secureCookies)) ?? (await web(request));
   };
 
   const server = serve({
