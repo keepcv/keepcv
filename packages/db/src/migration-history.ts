@@ -76,7 +76,15 @@ export async function verifyMigrationHistory(
         SELECT FROM pg_catalog.pg_class c
         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f')
-      ) OR to_regtype('public.partial_date') IS NOT NULL AS populated
+      ) OR EXISTS (
+        SELECT FROM pg_catalog.pg_type t
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = 'public'
+      ) OR EXISTS (
+        SELECT FROM pg_catalog.pg_proc p
+        JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+      ) AS populated
   `);
   if (state === undefined) throw new MigrationHistoryError();
   const applied = state.ledger
