@@ -1,5 +1,14 @@
 # @keepcv/schema
 
+## 0.7.0
+
+### Minor Changes
+
+- fdf2dcb: Move deleted saved Versions to Recently deleted for 30 days and allow recovery
+  without changing the working resume. Keep deleted Versions in native backups.
+  The launcher removes expired Versions in bounded batches and drains maintenance
+  tasks before closing the store.
+
 ## 0.6.0
 
 ### Minor Changes

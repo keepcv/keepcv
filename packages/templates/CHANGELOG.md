@@ -1,5 +1,12 @@
 # @keepcv/templates
 
+## 0.2.5
+
+### Patch Changes
+
+- Updated dependencies [fdf2dcb]
+  - @keepcv/schema@0.7.0
+
 ## 0.2.4
 
 ### Patch Changes

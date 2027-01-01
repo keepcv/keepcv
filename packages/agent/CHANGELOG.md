@@ -1,5 +1,16 @@
 # @keepcv/agent
 
+## 0.6.2
+
+### Patch Changes
+
+- 59de987: Keep editor illustrations and the assistant prompt in source asset files and
+  include them in the build and package checks.
+- Updated dependencies [59de987]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/core@0.8.0
+  - @keepcv/schema@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes

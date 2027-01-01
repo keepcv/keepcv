@@ -1,5 +1,32 @@
 # @keepcv/editor
 
+## 0.13.0
+
+### Minor Changes
+
+- 59de987: Allow explicit removal of an unreferenced saved resume version. Snapshots and
+  restore history keep their source versions. The working resume and career
+  records stay intact.
+- f1c6418: Allow editor hosts to supply a desktop header link with a mobile navigation fallback. Add optional project support in the standalone browser app and npm funding metadata.
+- fdf2dcb: Move deleted saved Versions to Recently deleted for 30 days and allow recovery
+  without changing the working resume. Keep deleted Versions in native backups.
+  The launcher removes expired Versions in bounded batches and drains maintenance
+  tasks before closing the store.
+
+### Patch Changes
+
+- 59de987: Keep editor illustrations and the assistant prompt in source asset files and
+  include them in the build and package checks.
+- Updated dependencies [59de987]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/core@0.8.0
+  - @keepcv/api@0.8.0
+  - @keepcv/schema@0.7.0
+  - @keepcv/interop@0.2.1
+  - @keepcv/ats-lint@0.1.9
+  - @keepcv/render@0.2.5
+  - @keepcv/templates@0.2.5
+
 ## 0.12.0
 
 ### Minor Changes
