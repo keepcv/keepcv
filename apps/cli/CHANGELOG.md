@@ -1,5 +1,34 @@
 # @keepcv/cli
 
+## 0.4.0
+
+### Minor Changes
+
+- 86a09ce: Breaking migration history change. Fresh databases use one initial migration.
+  Existing databases must explicitly adopt the baseline or restore into a new
+  store from a backup made with the previous KeepCV version. Back up before
+  running `keepcv upgrade-store`. See the database upgrade guide.
+- fdf2dcb: Move deleted saved Versions to Recently deleted for 30 days and allow recovery
+  without changing the working resume. Keep deleted Versions in native backups.
+  The launcher removes expired Versions in bounded batches and drains maintenance
+  tasks before closing the store.
+
+### Patch Changes
+
+- f1c6418: Allow editor hosts to supply a desktop header link with a mobile navigation fallback. Add optional project support in the standalone browser app and npm funding metadata.
+- Updated dependencies [59de987]
+- Updated dependencies [59de987]
+- Updated dependencies [86a09ce]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/core@0.8.0
+  - @keepcv/db@0.5.0
+  - @keepcv/api@0.8.0
+  - @keepcv/agent@0.6.2
+  - @keepcv/schema@0.7.0
+  - @keepcv/interop@0.2.1
+  - @keepcv/ats-lint@0.1.9
+  - @keepcv/render@0.2.5
+
 ## 0.3.4
 
 ### Patch Changes

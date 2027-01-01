@@ -1,5 +1,17 @@
 # @keepcv/web
 
+## 0.0.19
+
+### Patch Changes
+
+- f1c6418: Allow editor hosts to supply a desktop header link with a mobile navigation fallback. Add optional project support in the standalone browser app and npm funding metadata.
+- Updated dependencies [59de987]
+- Updated dependencies [f1c6418]
+- Updated dependencies [59de987]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/api@0.8.0
+  - @keepcv/editor@0.13.0
+
 ## 0.0.18
 
 ### Patch Changes

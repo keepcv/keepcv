@@ -1,5 +1,25 @@
 # @keepcv/api
 
+## 0.8.0
+
+### Minor Changes
+
+- 59de987: Allow explicit removal of an unreferenced saved resume version. Snapshots and
+  restore history keep their source versions. The working resume and career
+  records stay intact.
+- fdf2dcb: Move deleted saved Versions to Recently deleted for 30 days and allow recovery
+  without changing the working resume. Keep deleted Versions in native backups.
+  The launcher removes expired Versions in bounded batches and drains maintenance
+  tasks before closing the store.
+
+### Patch Changes
+
+- Updated dependencies [59de987]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/core@0.8.0
+  - @keepcv/schema@0.7.0
+  - @keepcv/templates@0.2.5
+
 ## 0.7.0
 
 ### Minor Changes

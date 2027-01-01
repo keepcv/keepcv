@@ -1,5 +1,28 @@
 # @keepcv/db
 
+## 0.5.0
+
+### Minor Changes
+
+- 59de987: Allow explicit removal of an unreferenced saved resume version. Snapshots and
+  restore history keep their source versions. The working resume and career
+  records stay intact.
+- 86a09ce: Breaking migration history change. Fresh databases use one initial migration.
+  Existing databases must explicitly adopt the baseline or restore into a new
+  store from a backup made with the previous KeepCV version. Back up before
+  running `keepcv upgrade-store`. See the database upgrade guide.
+- fdf2dcb: Move deleted saved Versions to Recently deleted for 30 days and allow recovery
+  without changing the working resume. Keep deleted Versions in native backups.
+  The launcher removes expired Versions in bounded batches and drains maintenance
+  tasks before closing the store.
+
+### Patch Changes
+
+- Updated dependencies [59de987]
+- Updated dependencies [fdf2dcb]
+  - @keepcv/core@0.8.0
+  - @keepcv/schema@0.7.0
+
 ## 0.4.3
 
 ### Patch Changes
