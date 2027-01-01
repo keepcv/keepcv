@@ -2,6 +2,7 @@
 // @keepcv/schema or the port from @keepcv/core.
 
 export type { Database } from "./database.js";
+export { MigrationHistoryError } from "./migration-history.js";
 export { currentOwnerId, OwnerScopeError, runAsOwner } from "./owner-scope.js";
 export {
   type LocalStore,

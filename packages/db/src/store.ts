@@ -24,6 +24,11 @@ import {
   connectionSlots,
 } from "./cancellation.js";
 import type { Database } from "./database.js";
+import {
+  adoptLegacyMigration,
+  MigrationHistoryError,
+  verifyMigrationHistory,
+} from "./migration-history.js";
 import { createRepositories } from "./repositories/index.js";
 import { owner, profile } from "./schema/index.js";
 
@@ -31,7 +36,7 @@ export const MIGRATIONS_FOLDER = fileURLToPath(new URL("../migrations", import.m
 
 export interface Store {
   readonly unitOfWork: UnitOfWork;
-  migrate(): Promise<void>;
+  migrate(options?: { adoptLegacy?: boolean }): Promise<void>;
   createOwner(id: Uuid): Promise<void>;
   provisionOwner(id: Uuid): Promise<void>;
   eraseOwner(id: Uuid, confirmation: { erasePermanently: true }): Promise<void>;
@@ -126,9 +131,34 @@ export function openLocalStore(options: { dataDir?: string } = {}): LocalStore {
   const client = options.dataDir === undefined ? new PGlite() : new PGlite(options.dataDir);
   const db = drizzlePglite(client);
   let closing: Promise<void> | undefined;
+  let migration: Promise<void> | undefined;
   return {
     unitOfWork: unitOfWork(db),
-    migrate: async () => await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER }),
+    migrate: async (options) => {
+      migration ??= (async () => {
+        try {
+          await verifyMigrationHistory((query) => client.query(query), MIGRATIONS_FOLDER);
+        } catch (error) {
+          if (options?.adoptLegacy !== true || !(error instanceof MigrationHistoryError))
+            throw error;
+          await client.transaction(async (tx) => {
+            await adoptLegacyMigration(
+              (query) => tx.query(query),
+              (hash, timestamp) =>
+                tx.query(
+                  "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ($1, $2)",
+                  [hash, timestamp],
+                ),
+              MIGRATIONS_FOLDER,
+            );
+          });
+        }
+        await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER });
+      })().finally(() => {
+        migration = undefined;
+      });
+      await migration;
+    },
     ...ownerLifecycle(db),
 
     ensureLocalOwner: async () =>
@@ -267,10 +297,32 @@ export function openServerStore(options: ServerStoreOptions): Store {
     },
 
     // Concurrent migrators collided on pg_type before this advisory lock.
-    migrate: async () =>
+    migrate: async (options) =>
       await connection(async (client) => {
         await client.query("select pg_advisory_lock($1)", [MIGRATION_LOCK]);
         try {
+          try {
+            await verifyMigrationHistory((query) => client.query(query), MIGRATIONS_FOLDER);
+          } catch (error) {
+            if (options?.adoptLegacy !== true || !(error instanceof MigrationHistoryError))
+              throw error;
+            await client.query("BEGIN");
+            try {
+              await adoptLegacyMigration(
+                (query) => client.query(query),
+                (hash, timestamp) =>
+                  client.query(
+                    "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ($1, $2)",
+                    [hash, timestamp],
+                  ),
+                MIGRATIONS_FOLDER,
+              );
+              await client.query("COMMIT");
+            } catch (failure) {
+              await client.query("ROLLBACK");
+              throw failure;
+            }
+          }
           await migrateNodePostgres(drizzleNodePostgres(client), {
             migrationsFolder: MIGRATIONS_FOLDER,
           });

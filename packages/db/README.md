@@ -220,7 +220,9 @@ Migrations are generated from the Drizzle schema and reviewed as SQL:
 pnpm --filter @keepcv/db db:generate
 ```
 
-They are **forward-only** and follow expand/contract: add, backfill, switch,
+For stores created before the baseline, follow the
+[database upgrade guide](../../docs/database-upgrade.md). Subsequent
+migrations are **forward-only** and follow expand/contract: add, backfill, switch,
 and only drop the old shape in a later release. A step that destroys data in
 the same release that stops using it does not merge. CI regenerates and fails
 if the schema and the migrations disagree.
